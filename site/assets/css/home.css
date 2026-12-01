@@ -524,19 +524,11 @@ html.intro-active .selo {
   object-position: 50% 60%;
 }
 
-/* Studio: a fachada começa perto da porta em arco (o letreiro da foto fica acima
-   do quadro, longe da marca centralizada) e, ao entrar, recua até a fachada
-   inteira, que é exatamente o primeiro quadro do Studio. */
-.porta--studio .porta__img img {
-  transform-origin: 50% 66%;
-  transform: scale(1.2) translate3d(calc(var(--mx) * -14px), calc(var(--my) * -10px), 0);
-}
-
-/* em retrato a foto vertical sobra na altura: o recorte desce até a porta
-   (em tela cheia, ao entrar, essa folga some e o quadro volta ao centro) */
+/* retrato: a porta mostra balcão e cadeiras da recepção; o letreiro da parede ficaria
+   cortado logo atrás da marca CONDESSA (ele aparece inteiro quando a porta abre) */
 @media (orientation: portrait) {
   .porta--studio .porta__img img {
-    object-position: 50% 78%;
+    object-position: 50% 92%;
   }
 }
 
@@ -687,10 +679,6 @@ html.intro-active .selo {
     transform: scale(1.12) translate3d(calc(var(--mx) * -14px), calc(var(--my) * -10px), 0);
   }
 
-  .escolha:not(.aguarda-ponteiro) .porta--studio:hover .porta__img img {
-    transform: scale(1.26) translate3d(calc(var(--mx) * -14px), calc(var(--my) * -10px), 0);
-  }
-
   .escolha:not(.aguarda-ponteiro) .porta:hover .porta__cta::after {
     transform: scaleX(1.8);
   }
@@ -761,7 +749,7 @@ html.intro-active .selo {
 }
 
 /* o rodapé sai junto com os textos; a marca fica, para deslizar até o cabeçalho.
-   No Studio ela sai: a fachada inteira já tem o letreiro CONDESSA BEAUTY. */
+   No Studio ela sai: a recepção já tem o letreiro CONDESSA BEAUTY na parede. */
 .escolha.is-saindo ~ .home-rodape,
 body:has(.porta--studio.is-escolhida) .home-topo {
   opacity: 0;

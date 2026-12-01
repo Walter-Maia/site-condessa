@@ -12,14 +12,14 @@
   <script>(function(){var d=document.documentElement;addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt")});addEventListener("pageswap",function(){d.classList.remove("vem-da-home")});try{if(sessionStorage.getItem("condessa-vem-da-home")){sessionStorage.removeItem("condessa-vem-da-home");d.classList.add("vem-da-home")}}catch(e){}try{if(new URLSearchParams(location.search).get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx")}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/base.css?v=16">
-  <link rel="stylesheet" href="assets/css/studio.css?v=17">
+  <link rel="stylesheet" href="assets/css/base.css?v=21">
+  <link rel="stylesheet" href="assets/css/studio.css?v=21">
 </head>
 <body class="studio">
   <a class="pular" href="#salas">Pular para os procedimentos</a>
 
   <header class="topo" id="topo">
-    <a class="marca" href="index" aria-label="Condessa Beauty — voltar ao início">
+    <a class="marca" href="index.html" aria-label="Condessa Beauty — voltar ao início">
       <span class="marca__nome">CONDESSA</span>
       <span class="marca__sub">BEAUTY</span>
     </a>
@@ -33,7 +33,7 @@
     <div class="topo__acoes">
       <div class="troca" aria-label="Alternar entre Studio e Shop">
         <span aria-current="page"><b>Studio</b></span>
-        <a href="shop">Shop</a>
+        <a href="shop.html">Shop</a>
       </div>
       <a class="botao topo__cta" data-agendar href="agendamento.html" target="_blank" rel="noopener">Agendar</a>
       <button class="icone-btn topo__menu-btn" type="button" id="abrir-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
@@ -62,7 +62,7 @@
     <div class="menu__pe">
       <a class="botao botao--cheio" data-agendar href="agendamento.html" target="_blank" rel="noopener">Agendar horário</a>
       <a class="botao botao--linha botao--cheio" data-zap href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Falar no WhatsApp</a>
-      <a class="botao botao--linha botao--cheio" href="shop">Ir para o Shop</a>
+      <a class="botao botao--linha botao--cheio" href="shop.html">Ir para o Shop</a>
     </div>
   </div>
 
@@ -70,9 +70,9 @@
     <!-- ============ Entrada: role para atravessar a porta ============ -->
     <section class="entrada" id="entrada" aria-label="Entrada do Studio">
       <div class="entrada__palco">
-        <picture class="entrada__cam" data-foco-x="0.5" data-foco-y="0.575" data-foco-xv="0.5" data-foco-yv="0.65">
-          <source media="(orientation: portrait)" srcset="assets/img/cena-fachada-v.webp">
-          <img src="assets/img/cena-fachada.webp" alt="Fachada creme do Studio Condessa Beauty com porta em arco aberta e duas oliveiras." width="2400" height="1357" fetchpriority="high">
+        <picture class="entrada__cam" data-foco-x="0.52" data-foco-y="0.42" data-foco-xv="0.5" data-foco-yv="0.42">
+          <source media="(orientation: portrait)" srcset="assets/img/studio-recepcao-v.webp" width="720" height="1280">
+          <img src="assets/img/studio-recepcao.webp" alt="Recepção do Studio Condessa Beauty: balcão de mármore, duas cadeiras e o letreiro CONDESSA BEAUTY na parede." width="1920" height="1280" fetchpriority="high">
         </picture>
         <div class="entrada__veu" aria-hidden="true"></div>
         <div class="entrada__sombra" aria-hidden="true"></div>
@@ -114,7 +114,7 @@
     <!-- ============ Sala 01 · Cabelo ============ -->
     <section class="sala" id="sala-cabelo" data-sala="Cabelo">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/cena-cabelo.webp" alt="" width="1920" height="1086" loading="lazy" decoding="async">
+        <img src="assets/img/studio-cabelo.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -157,7 +157,7 @@
     <!-- ============ Sala 02 · Olhar ============ -->
     <section class="sala" id="sala-olhar" data-sala="Olhar">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/cena-olhar.webp" alt="" width="1920" height="1086" loading="lazy" decoding="async">
+        <img src="assets/img/studio-olhar.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -208,7 +208,7 @@
     <!-- ============ Sala 03 · Rosto & Lábios ============ -->
     <section class="sala" id="sala-rosto" data-sala="Rosto &amp; Lábios">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/cena-face.webp" alt="" width="1920" height="1086" loading="lazy" decoding="async">
+        <img src="assets/img/studio-rosto.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -251,7 +251,7 @@
     <!-- ============ Sala 04 · Nails ============ -->
     <section class="sala" id="sala-nails" data-sala="Nails">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/cena-nails.webp" alt="" width="1920" height="1086" loading="lazy" decoding="async">
+        <img src="assets/img/studio-nails.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -259,7 +259,7 @@
           <div class="sala__placa" data-revelar>
             <p class="sobre">Sala 04</p>
             <h2 class="titulo">Nails</h2>
-            <p>Uma pausa na mesa de mármore para sair com as unhas do jeito que você gosta.</p>
+            <p>Uma pausa no seu dia para sair com as unhas do jeito que você gosta.</p>
           </div>
         </header>
         <div class="cartoes cartoes--um">
@@ -278,7 +278,7 @@
     <!-- ============ Sala 05 · Bem-estar ============ -->
     <section class="sala" id="sala-bem-estar" data-sala="Bem-estar">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/cena-bemestar.webp" alt="" width="1920" height="1086" loading="lazy" decoding="async">
+        <img src="assets/img/studio-bemestar.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -286,7 +286,7 @@
           <div class="sala__placa" data-revelar>
             <p class="sobre">Sala 05</p>
             <h2 class="titulo">Bem-estar</h2>
-            <p>Luz baixa, silêncio e tempo. A sala mais calma do Studio.</p>
+            <p>Silêncio, calma e tempo só para você. A sala mais tranquila do Studio.</p>
           </div>
         </header>
         <div class="cartoes cartoes--um">
@@ -305,7 +305,7 @@
     <!-- ============ Sala 06 · Cursos ============ -->
     <section class="sala sala--cursos" id="sala-cursos" data-sala="Cursos">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/cena-cursos.webp" alt="" width="1920" height="1086" loading="lazy" decoding="async">
+        <img src="assets/img/studio-cursos.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -353,7 +353,7 @@
             <p class="info__grande">Rua Jonas, 135<br>Ipatinga · MG</p>
             <a class="link-seta" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Jonas%2C+135%2C+Ipatinga+MG" target="_blank" rel="noopener">Abrir no mapa</a>
           </div>
-          <a class="info info--shop" href="shop">
+          <a class="info info--shop" href="shop.html">
             <p class="sobre">Ao lado da sua rotina</p>
             <p class="info__grande">Condessa Beauty Shop</p>
             <p>Os produtos usados nas produções estão na nossa loja.</p>
@@ -381,7 +381,7 @@
   <footer class="rodape">
     <div class="rodape__grade">
       <div>
-        <a class="marca" href="index"><span class="marca__nome">CONDESSA</span><span class="marca__sub">BEAUTY</span></a>
+        <a class="marca" href="index.html"><span class="marca__nome">CONDESSA</span><span class="marca__sub">BEAUTY</span></a>
       </div>
       <div>
         <h3>Studio</h3>
@@ -395,7 +395,7 @@
         <h3>Shop</h3>
         <ul>
           <li>Rua Belo Horizonte, 273, Centro</li>
-          <li><a href="shop">Ver produtos</a></li>
+          <li><a href="shop.html">Ver produtos</a></li>
           <li><a href="https://www.instagram.com/condessabshop/" target="_blank" rel="noopener">@condessabshop</a></li>
         </ul>
       </div>
@@ -406,7 +406,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/transicao.js?v=16" defer></script>
-  <script src="assets/js/studio.js?v=18" defer></script>
+  <script src="assets/js/transicao.js?v=21" defer></script>
+  <script src="assets/js/studio.js?v=21" defer></script>
 </body>
 </html>

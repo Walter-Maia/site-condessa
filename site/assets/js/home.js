@@ -221,8 +221,8 @@
 
   // Folhas e scripts das duas páginas no cache enquanto a pessoa escolhe.
   var adiantar = function () {
-    ['assets/css/studio.css?v=16', 'assets/css/shop.css?v=16', 'assets/css/chat.css?v=16',
-      'assets/js/studio.js?v=16', 'assets/js/shop.js?v=16', 'assets/js/chat.js?v=16'].forEach(function (href) {
+    ['assets/css/studio.css?v=21', 'assets/css/shop.css?v=21', 'assets/css/chat.css?v=21',
+      'assets/js/studio.js?v=21', 'assets/js/shop.js?v=21', 'assets/js/chat.js?v=21'].forEach(function (href) {
       var l = document.createElement('link');
       l.rel = 'prefetch';
       l.href = href;

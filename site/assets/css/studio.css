@@ -195,7 +195,7 @@ html.fx .entrada__role {
    A home termina nesta mesma foto, em tela cheia e sem zoom. Com View Transitions
    o palco inteiro recebe o nome "cena" e a foto da porta se funde nele; sem elas
    a página abre direto (sem o fade do body), então a foto continua no lugar.
-   Nos dois casos os textos sobem por cima da fachada. */
+   Nos dois casos os textos sobem por cima da recepção. */
 html.vem-da-home .entrada__palco {
   view-transition-name: cena;
 }

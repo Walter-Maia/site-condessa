@@ -742,7 +742,7 @@
         window.open(linkWhatsApp(), '_blank', 'noopener');
       },
       mapa: function () { window.open(MAPA, '_blank', 'noopener'); },
-      studio: function () { window.location.href = 'studio'; },
+      studio: function () { window.location.href = 'studio.html'; },
       novo: function () {
         est.pedido = null;
         est.notas = {};

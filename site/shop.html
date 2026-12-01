@@ -11,15 +11,15 @@
   <script>(function(){var d=document.documentElement;addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt")});addEventListener("pageswap",function(){d.classList.remove("vem-da-home")});try{if(sessionStorage.getItem("condessa-vem-da-home")){sessionStorage.removeItem("condessa-vem-da-home");d.classList.add("vem-da-home")}}catch(e){}try{if(new URLSearchParams(location.search).get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx")}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/base.css?v=16">
-  <link rel="stylesheet" href="assets/css/shop.css?v=16">
-  <link rel="stylesheet" href="assets/css/chat.css?v=16">
+  <link rel="stylesheet" href="assets/css/base.css?v=21">
+  <link rel="stylesheet" href="assets/css/shop.css?v=21">
+  <link rel="stylesheet" href="assets/css/chat.css?v=21">
 </head>
 <body class="shop">
   <a class="pular" href="#produtos">Pular para os produtos</a>
 
   <header class="topo topo--claro" id="topo">
-    <a class="marca" href="index" aria-label="Condessa Beauty — voltar ao início">
+    <a class="marca" href="index.html" aria-label="Condessa Beauty — voltar ao início">
       <span class="marca__nome">CONDESSA</span>
       <span class="marca__sub">BEAUTY SHOP</span>
     </a>
@@ -32,7 +32,7 @@
 
     <div class="topo__acoes">
       <div class="troca" aria-label="Alternar entre Studio e Shop">
-        <a href="studio">Studio</a>
+        <a href="studio.html">Studio</a>
         <span aria-current="page"><b>Shop</b></span>
       </div>
       <button class="icone-btn" type="button" id="abrir-sacola" aria-label="Abrir o chat de pedidos" aria-haspopup="dialog" aria-controls="cw-janela">
@@ -132,7 +132,7 @@
             <p class="info__grande">Rua Belo Horizonte, 273<br>Centro · Ipatinga</p>
             <a class="link-seta" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Belo+Horizonte%2C+273%2C+Centro%2C+Ipatinga+MG" target="_blank" rel="noopener">Abrir no mapa</a>
           </div>
-          <a class="info info--studio" href="studio">
+          <a class="info info--studio" href="studio.html">
             <p class="sobre">Do outro lado da marca</p>
             <p class="info__grande">Studio Condessa Beauty</p>
             <p>Cabelo, sobrancelhas, lábios, nails e cursos.</p>
@@ -146,7 +146,7 @@
   <footer class="rodape">
     <div class="rodape__grade">
       <div>
-        <a class="marca" href="index"><span class="marca__nome">CONDESSA</span><span class="marca__sub">BEAUTY SHOP</span></a>
+        <a class="marca" href="index.html"><span class="marca__nome">CONDESSA</span><span class="marca__sub">BEAUTY SHOP</span></a>
       </div>
       <div>
         <h3>Shop</h3>
@@ -160,7 +160,7 @@
         <h3>Studio</h3>
         <ul>
           <li>Rua Jonas, 135, Ipatinga · MG</li>
-          <li><a href="studio">Conhecer o salão</a></li>
+          <li><a href="studio.html">Conhecer o salão</a></li>
           <li><a href="https://www.instagram.com/condessabeautystudio/" target="_blank" rel="noopener">@condessabeautystudio</a></li>
         </ul>
       </div>
@@ -187,8 +187,8 @@
     </div>
   </dialog>
 
-  <script src="assets/js/transicao.js?v=16" defer></script>
-  <script src="assets/js/chat.js?v=16" defer></script>
-  <script src="assets/js/shop.js?v=16" defer></script>
+  <script src="assets/js/transicao.js?v=21" defer></script>
+  <script src="assets/js/chat.js?v=21" defer></script>
+  <script src="assets/js/shop.js?v=21" defer></script>
 </body>
 </html>

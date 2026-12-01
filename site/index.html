@@ -12,10 +12,10 @@
   <script>(function(){var d=document.documentElement;addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt")});try{var q=new URLSearchParams(location.search);if(q.get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx");if(q.get("intro")!=="1"&&(sessionStorage.getItem("condessa-intro")||location.hash||document.hidden))return;d.classList.add("intro-active","intro-trava")}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/base.css?v=16">
-  <link rel="stylesheet" href="assets/css/home.css?v=16">
+  <link rel="stylesheet" href="assets/css/base.css?v=21">
+  <link rel="stylesheet" href="assets/css/home.css?v=21">
   <!-- Chrome/Edge já buscam as duas páginas enquanto a pessoa escolhe: a passagem não espera a rede. -->
-  <script type="speculationrules">{"prefetch":[{"source":"list","urls":["studio","shop"]}]}</script>
+  <script type="speculationrules">{"prefetch":[{"source":"list","urls":["studio.html","shop.html"]}]}</script>
 </head>
 <body class="home">
 
@@ -42,11 +42,11 @@
   <main class="escolha" id="escolha">
     <h1 class="so-leitor">Condessa Beauty — escolha entre o Studio e o Shop</h1>
 
-    <a class="porta porta--studio" href="studio" data-porta>
-      <!-- a mesma foto que abre o Studio: ao entrar, a porta vira a fachada sem corte -->
+    <a class="porta porta--studio" href="studio.html" data-porta>
+      <!-- a mesma foto que abre o Studio (a recepção de verdade): ao entrar, a porta vira esse quadro sem corte -->
       <span class="porta__img"><picture>
-        <source media="(orientation: portrait)" srcset="assets/img/cena-fachada-v.webp" width="1320" height="2334">
-        <img src="assets/img/cena-fachada.webp" alt="" width="2400" height="1357" fetchpriority="high">
+        <source media="(orientation: portrait)" srcset="assets/img/studio-recepcao-v.webp" width="720" height="1280">
+        <img src="assets/img/studio-recepcao.webp" alt="" width="1920" height="1280" fetchpriority="high">
       </picture></span>
       <span class="porta__veu"></span>
       <span class="porta__txt">
@@ -57,7 +57,7 @@
       </span>
     </a>
 
-    <a class="porta porta--shop" href="shop" data-porta>
+    <a class="porta porta--shop" href="shop.html" data-porta>
       <span class="porta__img"><img src="assets/img/cena-shop.webp" alt="" width="1920" height="1086"></span>
       <span class="porta__veu"></span>
       <span class="porta__txt">
@@ -80,7 +80,7 @@
     <p class="assinatura"><a href="https://siteflux.com.br/" target="_blank" rel="noopener">Feito por <img src="assets/img/siteflux-assinatura.svg" width="435" height="72" alt="Siteflux" decoding="async"><span class="so-leitor"> (abre o site da Siteflux)</span></a></p>
   </footer>
 
-  <script src="assets/js/transicao.js?v=16" defer></script>
-  <script src="assets/js/home.js?v=16" defer></script>
+  <script src="assets/js/transicao.js?v=21" defer></script>
+  <script src="assets/js/home.js?v=21" defer></script>
 </body>
 </html>
