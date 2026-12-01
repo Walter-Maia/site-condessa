@@ -9,17 +9,17 @@
   <!-- Prévia: fora dos buscadores enquanto preços e textos não forem confirmados. Remova esta linha no lançamento. -->
   <meta name="robots" content="noindex, nofollow">
   <!-- Liga os efeitos de rolagem só com movimento permitido; ?fx=0 força o modo estático. -->
-  <script>(function(){var d=document.documentElement;try{if(new URLSearchParams(location.search).get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx")}catch(e){}})();</script>
+  <script>(function(){var d=document.documentElement;addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt")});addEventListener("pageswap",function(){d.classList.remove("vem-da-home")});try{if(sessionStorage.getItem("condessa-vem-da-home")){sessionStorage.removeItem("condessa-vem-da-home");d.classList.add("vem-da-home")}}catch(e){}try{if(new URLSearchParams(location.search).get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx")}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/base.css?v=7">
-  <link rel="stylesheet" href="assets/css/studio.css?v=7">
+  <link rel="stylesheet" href="assets/css/base.css?v=16">
+  <link rel="stylesheet" href="assets/css/studio.css?v=17">
 </head>
 <body class="studio">
   <a class="pular" href="#salas">Pular para os procedimentos</a>
 
   <header class="topo" id="topo">
-    <a class="marca" href="index.html" aria-label="Condessa Beauty — voltar ao início">
+    <a class="marca" href="index" aria-label="Condessa Beauty — voltar ao início">
       <span class="marca__nome">CONDESSA</span>
       <span class="marca__sub">BEAUTY</span>
     </a>
@@ -33,9 +33,9 @@
     <div class="topo__acoes">
       <div class="troca" aria-label="Alternar entre Studio e Shop">
         <span aria-current="page"><b>Studio</b></span>
-        <a href="shop.html">Shop</a>
+        <a href="shop">Shop</a>
       </div>
-      <a class="botao topo__cta" data-zap href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar</a>
+      <a class="botao topo__cta" data-agendar href="agendamento.html" target="_blank" rel="noopener">Agendar</a>
       <button class="icone-btn topo__menu-btn" type="button" id="abrir-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
       </button>
@@ -60,8 +60,9 @@
       <li><a href="#contato"><small>07</small>Contato</a></li>
     </ul>
     <div class="menu__pe">
-      <a class="botao botao--cheio" data-zap href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
-      <a class="botao botao--linha botao--cheio" href="shop.html">Ir para o Shop</a>
+      <a class="botao botao--cheio" data-agendar href="agendamento.html" target="_blank" rel="noopener">Agendar horário</a>
+      <a class="botao botao--linha botao--cheio" data-zap href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Falar no WhatsApp</a>
+      <a class="botao botao--linha botao--cheio" href="shop">Ir para o Shop</a>
     </div>
   </div>
 
@@ -80,6 +81,9 @@
           <p class="sobre">Studio Condessa Beauty · Ipatinga</p>
           <h1 class="titulo">A porta está aberta. <em>Entre.</em></h1>
           <p class="entrada__lead">Role a página para atravessar a entrada e conhecer o salão, sala por sala.</p>
+          <div class="entrada__acoes">
+            <a class="botao botao--claro" data-agendar href="agendamento.html" target="_blank" rel="noopener">Agendar horário</a>
+          </div>
         </div>
 
         <div class="entrada__role" aria-hidden="true"><span></span>Role para entrar</div>
@@ -127,7 +131,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Mega Hair</h3>
               <p>Tudo começa na escolha dos fios. Depois vêm o movimento, a leveza e um acabamento tão natural que você esquece que está usando.</p>
-              <a class="link-seta" data-zap="Mega Hair" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar avaliação</a>
+              <a class="link-seta" data-agendar href="agendamento.html?servico=mega-hair" target="_blank" rel="noopener">Agendar avaliação</a>
             </div>
           </article>
           <article class="cartao" id="realinhamento" data-revelar style="--atraso:.08s">
@@ -135,7 +139,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Realinhamento</h3>
               <p>Fios alinhados, com brilho e menos frizz no dia a dia. A indicação é feita em avaliação, de acordo com o histórico do seu cabelo.</p>
-              <a class="link-seta" data-zap="Realinhamento" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar avaliação</a>
+              <a class="link-seta" data-agendar href="agendamento.html?servico=realinhamento" target="_blank" rel="noopener">Agendar avaliação</a>
             </div>
           </article>
           <article class="cartao" id="corte-mechas" data-revelar style="--atraso:.16s">
@@ -143,7 +147,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Corte &amp; Mechas</h3>
               <p>O corte Tamires Condessa, em camadas, traz movimento, leveza e um caimento que valoriza o rosto. É o mais pedido da casa. As mechas iluminam sem pesar.</p>
-              <a class="link-seta" data-zap="Corte e Mechas" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar horário</a>
+              <a class="link-seta" data-agendar href="agendamento.html?categoria=cabelo" target="_blank" rel="noopener">Agendar horário</a>
             </div>
           </article>
         </div>
@@ -170,7 +174,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Sobrancelhas</h3>
               <p>Design que organiza o desenho e valoriza o olhar, respeitando a estrutura natural da sua sobrancelha.</p>
-              <a class="link-seta" data-zap="Sobrancelhas" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar horário</a>
+              <a class="link-seta" data-agendar href="agendamento.html?categoria=olhar" target="_blank" rel="noopener">Agendar horário</a>
             </div>
           </article>
           <article class="cartao" id="nanofios" data-revelar style="--atraso:.08s">
@@ -178,7 +182,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Nanofios</h3>
               <p>Nossa técnica exclusiva preenche fio a fio, com naturalidade e precisão, cobrindo falhas pontuais em harmonia com o rosto.</p>
-              <a class="link-seta" data-zap="Nanofios" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar avaliação</a>
+              <a class="link-seta" data-agendar href="agendamento.html?servico=nanofios" target="_blank" rel="noopener">Agendar avaliação</a>
             </div>
           </article>
           <article class="cartao" id="full-brows" data-revelar style="--atraso:.16s">
@@ -186,7 +190,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Full Brows</h3>
               <p>Fios alinhados, maleáveis e direcionados para preencher falhas e dar volume, sem perder a naturalidade.</p>
-              <a class="link-seta" data-zap="Full Brows" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar horário</a>
+              <a class="link-seta" data-agendar href="agendamento.html?servico=full-brows" target="_blank" rel="noopener">Agendar horário</a>
             </div>
           </article>
           <article class="cartao" id="lash-lifting" data-revelar style="--atraso:.24s">
@@ -194,7 +198,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Lash Lifting</h3>
               <p>Curvatura e levantamento dos seus próprios cílios, para um olhar aberto mesmo sem máscara.</p>
-              <a class="link-seta" data-zap="Lash Lifting" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar horário</a>
+              <a class="link-seta" data-agendar href="agendamento.html?servico=lash-lifting" target="_blank" rel="noopener">Agendar horário</a>
             </div>
           </article>
         </div>
@@ -221,7 +225,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Lábios</h3>
               <p>Cor e contorno realçados com acabamento natural. O tom é escolhido com você, na avaliação.</p>
-              <a class="link-seta" data-zap="Lábios" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar avaliação</a>
+              <a class="link-seta" data-agendar href="agendamento.html?categoria=rosto" target="_blank" rel="noopener">Agendar avaliação</a>
             </div>
           </article>
           <article class="cartao" id="face-beauty" data-revelar style="--atraso:.08s">
@@ -229,7 +233,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Face Beauty</h3>
               <p>Cuidados para o rosto em um momento só seu, com atenção ao que a sua pele pede.</p>
-              <a class="link-seta" data-zap="Face Beauty" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar horário</a>
+              <a class="link-seta" data-agendar href="agendamento.html?categoria=rosto" target="_blank" rel="noopener">Agendar horário</a>
             </div>
           </article>
           <article class="cartao" id="producoes" data-revelar style="--atraso:.16s">
@@ -237,7 +241,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Produções &amp; Noivas</h3>
               <p>Make e penteado para o seu evento. Para noivas, também fazemos a troca de penteado no local, depois da cerimônia.</p>
-              <a class="link-seta" data-zap="Produções e Noivas" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Consultar data</a>
+              <a class="link-seta" data-agendar href="agendamento.html?categoria=producoes" target="_blank" rel="noopener">Consultar data</a>
             </div>
           </article>
         </div>
@@ -264,7 +268,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Nails (unhas)</h3>
               <p>Cuidado e acabamento caprichado, do formato à cor. Conte no agendamento o que você tem em mente e a gente reserva o tempo certo para você.</p>
-              <a class="link-seta" data-zap="Nails" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar horário</a>
+              <a class="link-seta" data-agendar href="agendamento.html?categoria=nails" target="_blank" rel="noopener">Agendar horário</a>
             </div>
           </article>
         </div>
@@ -291,7 +295,7 @@
             <div class="cartao__txt">
               <h3 class="titulo">Cone Chinês</h3>
               <p>Um ritual de relaxamento feito com cones, em ambiente tranquilo e com acompanhamento do início ao fim. Fale com a gente para saber como funciona a sessão.</p>
-              <a class="link-seta" data-zap="Cone Chinês" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Saber mais</a>
+              <a class="link-seta" data-agendar href="agendamento.html?servico=cone-chines" target="_blank" rel="noopener">Agendar sessão</a>
             </div>
           </article>
         </div>
@@ -323,7 +327,7 @@
                 <li><b>Aula prática em modelo</b><span>Você executa, a instrutora acompanha e corrige na hora.</span></li>
                 <li><b>Primeira produção concluída</b><span>Você sai com um resultado completo feito por você.</span></li>
               </ol>
-              <a class="botao" data-zap="os cursos" href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Quero saber das próximas turmas</a>
+              <a class="botao" data-agendar href="agendamento.html?categoria=cursos" target="_blank" rel="noopener">Escolher curso e data</a>
             </div>
           </article>
         </div>
@@ -336,9 +340,10 @@
         <div data-revelar>
           <p class="sobre">Sua vez</p>
           <h2 class="titulo">O seu horário no Studio <em>é inegociável.</em></h2>
-          <p class="contato__lead">Agende pelo WhatsApp e conte o que você procura. A gente indica o procedimento e reserva o tempo certo.</p>
+          <p class="contato__lead">Escolha o procedimento e marque o seu horário direto na agenda do Studio. Ficou com dúvida? Chame no WhatsApp que a gente indica o procedimento certo.</p>
           <div class="contato__acoes">
-            <a class="botao" data-zap href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
+            <a class="botao" data-agendar href="agendamento.html" target="_blank" rel="noopener">Agendar horário</a>
+            <a class="botao botao--linha" data-zap href="https://api.whatsapp.com/send?phone=5531975108617&amp;text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20um%20hor%C3%A1rio." target="_blank" rel="noopener">Falar no WhatsApp</a>
             <a class="botao botao--linha" href="https://www.instagram.com/condessabeautystudio/" target="_blank" rel="noopener">Ver o Instagram</a>
           </div>
         </div>
@@ -348,7 +353,7 @@
             <p class="info__grande">Rua Jonas, 135<br>Ipatinga · MG</p>
             <a class="link-seta" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Jonas%2C+135%2C+Ipatinga+MG" target="_blank" rel="noopener">Abrir no mapa</a>
           </div>
-          <a class="info info--shop" href="shop.html">
+          <a class="info info--shop" href="shop">
             <p class="sobre">Ao lado da sua rotina</p>
             <p class="info__grande">Condessa Beauty Shop</p>
             <p>Os produtos usados nas produções estão na nossa loja.</p>
@@ -368,10 +373,15 @@
     <a href="#sala-cursos"><span>Cursos</span></a>
   </nav>
 
+  <a class="agendar-flutuante" data-agendar href="agendamento.html" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>
+    Agendar
+  </a>
+
   <footer class="rodape">
     <div class="rodape__grade">
       <div>
-        <a class="marca" href="index.html"><span class="marca__nome">CONDESSA</span><span class="marca__sub">BEAUTY</span></a>
+        <a class="marca" href="index"><span class="marca__nome">CONDESSA</span><span class="marca__sub">BEAUTY</span></a>
       </div>
       <div>
         <h3>Studio</h3>
@@ -385,15 +395,18 @@
         <h3>Shop</h3>
         <ul>
           <li>Rua Belo Horizonte, 273, Centro</li>
-          <li><a href="shop.html">Ver produtos</a></li>
+          <li><a href="shop">Ver produtos</a></li>
           <li><a href="https://www.instagram.com/condessabshop/" target="_blank" rel="noopener">@condessabshop</a></li>
         </ul>
       </div>
     </div>
-    <p class="rodape__fim">Condessa Beauty · Ipatinga, MG. Imagens ilustrativas.</p>
+    <div class="rodape__fim">
+      <p>Condessa Beauty · Ipatinga, MG. Imagens ilustrativas.</p>
+      <p class="assinatura"><a href="https://siteflux.com.br/" target="_blank" rel="noopener">Feito por <img src="assets/img/siteflux-assinatura.svg" width="435" height="72" alt="Siteflux" loading="lazy" decoding="async"><span class="so-leitor"> (abre o site da Siteflux)</span></a></p>
+    </div>
   </footer>
 
-  <script src="assets/js/transicao.js?v=7" defer></script>
-  <script src="assets/js/studio.js?v=7" defer></script>
+  <script src="assets/js/transicao.js?v=16" defer></script>
+  <script src="assets/js/studio.js?v=18" defer></script>
 </body>
 </html>

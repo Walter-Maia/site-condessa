@@ -1,5 +1,6 @@
-/* Transição entre páginas: a atual some em fade e a próxima entra em fade
-   (a entrada é a animação CSS "pagina-entra" em base.css; aqui fica só a saída).
+/* Transição entre páginas para navegadores sem View Transitions: a atual some
+   em fade e a próxima entra em fade (a entrada é a animação CSS "pagina-entra"
+   em base.css; aqui fica só a saída).
    Vale para links internos que levam a outra página: alternador Studio | Shop,
    marca, cartões e menu. Desligado em movimento reduzido e em ?fx=0. */
 (function () {
@@ -7,6 +8,10 @@
 
   var raiz = document.documentElement;
   if (!raiz.classList.contains('fx')) return;
+
+  // Com View Transitions entre páginas (@view-transition em base.css) o navegador
+  // já faz a passagem: o fade manual só atrasaria e apagaria a página antes da hora.
+  if ('CSSViewTransitionRule' in window) return;
 
   var DURACAO = 340; // ms: igual à transição de opacidade em base.css
 

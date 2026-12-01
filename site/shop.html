@@ -4,21 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Condessa Beauty Shop — maquiagens, perfumes e acessórios em Ipatinga</title>
-  <meta name="description" content="Condessa Beauty Shop: maquiagens brasileiras, perfumes importados, pincéis e kits. Monte a sua sacola e finalize pelo WhatsApp. Rua Belo Horizonte, 273, Centro, Ipatinga.">
+  <meta name="description" content="Condessa Beauty Shop: maquiagens brasileiras, perfumes importados, pincéis e kits. Monte o pedido no chat e finalize pelo WhatsApp. Rua Belo Horizonte, 273, Centro, Ipatinga.">
   <meta name="theme-color" content="#f7f1e8">
   <!-- Prévia: fora dos buscadores enquanto preços e textos não forem confirmados. Remova esta linha no lançamento. -->
   <meta name="robots" content="noindex, nofollow">
-  <script>(function(){var d=document.documentElement;try{if(new URLSearchParams(location.search).get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx")}catch(e){}})();</script>
+  <script>(function(){var d=document.documentElement;addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt")});addEventListener("pageswap",function(){d.classList.remove("vem-da-home")});try{if(sessionStorage.getItem("condessa-vem-da-home")){sessionStorage.removeItem("condessa-vem-da-home");d.classList.add("vem-da-home")}}catch(e){}try{if(new URLSearchParams(location.search).get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx")}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/base.css?v=7">
-  <link rel="stylesheet" href="assets/css/shop.css?v=7">
+  <link rel="stylesheet" href="assets/css/base.css?v=16">
+  <link rel="stylesheet" href="assets/css/shop.css?v=16">
+  <link rel="stylesheet" href="assets/css/chat.css?v=16">
 </head>
 <body class="shop">
   <a class="pular" href="#produtos">Pular para os produtos</a>
 
   <header class="topo topo--claro" id="topo">
-    <a class="marca" href="index.html" aria-label="Condessa Beauty — voltar ao início">
+    <a class="marca" href="index" aria-label="Condessa Beauty — voltar ao início">
       <span class="marca__nome">CONDESSA</span>
       <span class="marca__sub">BEAUTY SHOP</span>
     </a>
@@ -31,10 +32,10 @@
 
     <div class="topo__acoes">
       <div class="troca" aria-label="Alternar entre Studio e Shop">
-        <a href="studio.html">Studio</a>
+        <a href="studio">Studio</a>
         <span aria-current="page"><b>Shop</b></span>
       </div>
-      <button class="icone-btn" type="button" id="abrir-sacola" aria-label="Abrir sacola" aria-haspopup="dialog" aria-controls="sacola">
+      <button class="icone-btn" type="button" id="abrir-sacola" aria-label="Abrir o chat de pedidos" aria-haspopup="dialog" aria-controls="cw-janela">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11zM9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg>
         <span class="contador" id="contador" hidden>0</span>
       </button>
@@ -47,7 +48,7 @@
       <div class="vitrine__txt">
         <p class="sobre" data-revelar>Condessa Beauty Shop · Ipatinga</p>
         <h1 class="titulo" data-revelar style="--atraso:.06s">Sua loja de beleza <em>favorita.</em></h1>
-        <p class="vitrine__lead" data-revelar style="--atraso:.12s">Maquiagens brasileiras, perfumes importados e os acessórios que a gente usa todos os dias. Escolha por aqui e finalize o pedido direto no WhatsApp.</p>
+        <p class="vitrine__lead" data-revelar style="--atraso:.12s">Maquiagens brasileiras, perfumes importados e os acessórios que a gente usa todos os dias. Escolha por aqui, monte o pedido no chat e finalize direto no nosso WhatsApp.</p>
         <div class="vitrine__acoes" data-revelar style="--atraso:.18s">
           <a class="botao" href="#produtos">Ver produtos</a>
           <a class="botao botao--linha" href="#loja">Visitar a loja</a>
@@ -55,18 +56,6 @@
       </div>
       <div class="vitrine__img" data-revelar style="--atraso:.1s">
         <img src="assets/img/cena-shop.webp" alt="Interior da loja: prateleiras iluminadas com maquiagens e perfumes e um monograma C na parede de mármore." width="1920" height="1086" fetchpriority="high">
-      </div>
-    </section>
-
-    <!-- ============ Marcas ============ -->
-    <section class="marcas" aria-label="Marcas que você encontra na loja">
-      <div class="marcas__trilho">
-        <ul class="marcas__lista">
-          <li>Mascavo</li><li>Océane</li><li>Dailus</li><li>Ruby Kisses</li><li>Latika</li><li>Vizzela</li><li>Make More</li><li>Fran by Franciny Ehlke</li><li>Brand Collection</li><li>Perfumes árabes</li>
-        </ul>
-        <ul class="marcas__lista" aria-hidden="true">
-          <li>Mascavo</li><li>Océane</li><li>Dailus</li><li>Ruby Kisses</li><li>Latika</li><li>Vizzela</li><li>Make More</li><li>Fran by Franciny Ehlke</li><li>Brand Collection</li><li>Perfumes árabes</li>
-        </ul>
       </div>
     </section>
 
@@ -115,10 +104,13 @@
         <p class="sobre" data-revelar>Como comprar</p>
         <h2 class="titulo" data-revelar style="--atraso:.06s">Simples como mandar <em>uma mensagem.</em></h2>
         <ol class="como__passos">
-          <li data-revelar><b>Monte a sacola</b><span>Escolha os produtos e ajuste as quantidades.</span></li>
-          <li data-revelar style="--atraso:.08s"><b>Finalize no WhatsApp</b><span>O pedido chega pronto para a nossa equipe, que confirma valores e disponibilidade.</span></li>
-          <li data-revelar style="--atraso:.16s"><b>Retire ou receba</b><span>Combine a retirada na loja ou a entrega direto no atendimento.</span></li>
+          <li data-revelar><b>Toque no +</b><span>Cada produto escolhido aparece na hora no chat, no canto da tela.</span></li>
+          <li data-revelar style="--atraso:.08s"><b>Feche pelo chat</b><span>Confira os itens, escolha cor ou tom, retirada ou entrega e a forma de pagamento, tudo na conversa.</span></li>
+          <li data-revelar style="--atraso:.16s"><b>Atendimento no WhatsApp</b><span>O pedido chega pronto no WhatsApp da loja, e a equipe confirma valores e disponibilidade por ali.</span></li>
         </ol>
+        <div class="como__acao" data-revelar style="--atraso:.2s">
+          <button type="button" class="botao" id="abrir-chat">Abrir o chat de pedidos</button>
+        </div>
       </div>
     </section>
 
@@ -140,7 +132,7 @@
             <p class="info__grande">Rua Belo Horizonte, 273<br>Centro · Ipatinga</p>
             <a class="link-seta" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Belo+Horizonte%2C+273%2C+Centro%2C+Ipatinga+MG" target="_blank" rel="noopener">Abrir no mapa</a>
           </div>
-          <a class="info info--studio" href="studio.html">
+          <a class="info info--studio" href="studio">
             <p class="sobre">Do outro lado da marca</p>
             <p class="info__grande">Studio Condessa Beauty</p>
             <p>Cabelo, sobrancelhas, lábios, nails e cursos.</p>
@@ -154,7 +146,7 @@
   <footer class="rodape">
     <div class="rodape__grade">
       <div>
-        <a class="marca" href="index.html"><span class="marca__nome">CONDESSA</span><span class="marca__sub">BEAUTY SHOP</span></a>
+        <a class="marca" href="index"><span class="marca__nome">CONDESSA</span><span class="marca__sub">BEAUTY SHOP</span></a>
       </div>
       <div>
         <h3>Shop</h3>
@@ -168,46 +160,16 @@
         <h3>Studio</h3>
         <ul>
           <li>Rua Jonas, 135, Ipatinga · MG</li>
-          <li><a href="studio.html">Conhecer o salão</a></li>
+          <li><a href="studio">Conhecer o salão</a></li>
           <li><a href="https://www.instagram.com/condessabeautystudio/" target="_blank" rel="noopener">@condessabeautystudio</a></li>
         </ul>
       </div>
     </div>
-    <p class="rodape__fim">Condessa Beauty · Ipatinga, MG. Imagens ilustrativas; marcas citadas pertencem aos seus titulares.</p>
-  </footer>
-
-  <!-- ============ Sacola ============ -->
-  <div class="fundo-escuro" id="fundo" hidden></div>
-  <aside class="sacola" id="sacola" role="dialog" aria-modal="true" aria-labelledby="sacola-titulo" tabindex="-1" hidden>
-    <header class="sacola__cab">
-      <h2 class="titulo" id="sacola-titulo">Sua sacola</h2>
-      <button class="icone-btn" type="button" id="fechar-sacola" aria-label="Fechar sacola">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </header>
-    <div class="sacola__corpo">
-      <ul class="sacola__itens" id="itens"></ul>
-      <div class="sacola__vazia" id="sacola-vazia">
-        <p class="titulo">Ainda vazia.</p>
-        <p>Adicione produtos para montar o seu pedido.</p>
-        <button type="button" class="botao botao--linha" id="continuar">Ver produtos</button>
-      </div>
+    <div class="rodape__fim">
+      <p>Condessa Beauty · Ipatinga, MG. Imagens ilustrativas; marcas citadas pertencem aos seus titulares.</p>
+      <p class="assinatura"><a href="https://siteflux.com.br/" target="_blank" rel="noopener">Feito por <img src="assets/img/siteflux-assinatura.svg" width="435" height="72" alt="Siteflux" loading="lazy" decoding="async"><span class="so-leitor"> (abre o site da Siteflux)</span></a></p>
     </div>
-    <footer class="sacola__pe" id="sacola-pe" hidden>
-      <fieldset class="entrega">
-        <legend class="sobre">Como você prefere receber?</legend>
-        <label><input type="radio" name="entrega" value="Retirada na loja" checked><span>Retirar na loja</span></label>
-        <label><input type="radio" name="entrega" value="Entrega (a combinar)"><span>Entrega</span></label>
-      </fieldset>
-      <div class="sacola__total">
-        <span>Subtotal</span>
-        <strong id="subtotal">R$ 0,00</strong>
-      </div>
-      <p class="sacola__nota" id="sacola-nota">Valores ilustrativos, confirmados no atendimento.</p>
-      <a class="botao botao--cheio" id="finalizar" href="https://wa.me/5531975125527" target="_blank" rel="noopener">Finalizar pelo WhatsApp</a>
-      <button type="button" class="sacola__limpar" id="esvaziar">Esvaziar sacola</button>
-    </footer>
-  </aside>
+  </footer>
 
   <!-- ============ Detalhe do produto ============ -->
   <dialog class="detalhe" id="detalhe" aria-labelledby="detalhe-nome">
@@ -221,13 +183,12 @@
       <p id="detalhe-desc"></p>
       <ul class="detalhe__pontos" id="detalhe-pontos"></ul>
       <p class="detalhe__preco" id="detalhe-preco"></p>
-      <button type="button" class="botao botao--cheio" id="detalhe-add">Adicionar à sacola</button>
+      <button type="button" class="botao botao--cheio" id="detalhe-add">Adicionar ao pedido</button>
     </div>
   </dialog>
 
-  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
-
-  <script src="assets/js/transicao.js?v=7" defer></script>
-  <script src="assets/js/shop.js?v=7" defer></script>
+  <script src="assets/js/transicao.js?v=16" defer></script>
+  <script src="assets/js/chat.js?v=16" defer></script>
+  <script src="assets/js/shop.js?v=16" defer></script>
 </body>
 </html>

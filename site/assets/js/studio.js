@@ -159,6 +159,8 @@
     escrever(cam, 'transform', 'scale(' + escala.toFixed(4) + ')', 'cam');
     escrever(txt, 'opacity', texto.toFixed(3), 'txtO');
     escrever(txt, 'transform', 'translate3d(0,' + ((1 - texto) * -30).toFixed(1) + 'px,0)', 'txtT');
+    // o botão de agendar some junto com o texto: invisível, não pode receber clique
+    escrever(txt, 'pointerEvents', texto < 0.4 ? 'none' : '', 'txtP');
     escrever(veuEntrada, 'opacity', texto.toFixed(3), 'veu');
     escrever(role, 'opacity', texto.toFixed(3), 'role');
     escrever(sombra, 'opacity', escuro.toFixed(3), 'sombra');
@@ -268,6 +270,29 @@
       });
     }, { rootMargin: '-48% 0px -48% 0px' });
     salas.forEach(function (s) { obsMapa.observe(s.el); });
+  }
+
+  // Botão flutuante de agendar (celular): aparece depois da entrada e some no Contato,
+  // onde já há botões de agendar.
+  var flutuante = document.querySelector('.agendar-flutuante');
+  var salasInicio = document.getElementById('salas');
+  var contato = document.getElementById('contato');
+  if (flutuante && salasInicio && 'IntersectionObserver' in window) {
+    // observa cada seção (e não uma borda): pular direto para uma sala pelo menu também conta
+    var naTela = [], noContato = false;
+    var mostrar = function () { flutuante.classList.toggle('is-visivel', naTela.length > 0 && !noContato); };
+    var obsFlut = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var i = naTela.indexOf(e.target);
+        if (e.isIntersecting && i < 0) naTela.push(e.target);
+        if (!e.isIntersecting && i >= 0) naTela.splice(i, 1);
+      });
+      mostrar();
+    }, { rootMargin: '0px 0px -35% 0px' });
+    [salasInicio].concat(salas.map(function (s) { return s.el; })).forEach(function (el) { obsFlut.observe(el); });
+    if (contato) new IntersectionObserver(function (es) { noContato = es[0].isIntersecting; mostrar(); }).observe(contato);
+  } else if (flutuante) {
+    flutuante.classList.add('is-visivel');
   }
 
   window.addEventListener('scroll', agendar, { passive: true });

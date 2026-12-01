@@ -1,5 +1,9 @@
-/* Shop: catálogo, filtros, detalhe, sacola (salva no navegador) e pedido pelo WhatsApp.
-   Fonte única do catálogo: a lista PRODUTOS abaixo. */
+/* Shop: catálogo, filtros e detalhe do produto. A sacola e o pedido ficam no
+   chat (chat.js): o + de cada produto registra o item na conversa e a compra
+   inteira acontece por lá, terminando no WhatsApp da loja.
+   Fonte única do catálogo: a lista PRODUTOS abaixo.
+   - pergunta: o que o chat pergunta antes de fechar (cor, tom, referência...);
+   - fala: o comentário do chat quando o produto entra no pedido. */
 (function () {
   'use strict';
 
@@ -10,7 +14,6 @@
      ===================================================================== */
   var PRECOS_ILUSTRATIVOS = true;
   var WHATSAPP = '5531975125527';
-  var CHAVE = 'condessa-sacola-v1';
 
   var CATEGORIAS = [
     { id: 'todos', nome: 'Todos' },
@@ -27,13 +30,20 @@
       id: 'paleta-contorno', cat: 'rosto', selo: 'Queridinho', preco: 119.9, img: 'prod-paleta.webp',
       nome: 'Paleta de contorno Fran', marca: 'Fran by Franciny Ehlke',
       desc: 'Se fosse para escolher um único item de maquiagem para a vida toda, a Tamires ficaria com esta paleta.',
-      pontos: ['Tons para iluminar e contornar', 'Textura cremosa, fácil de esfumar']
+      pontos: ['Tons para iluminar e contornar', 'Textura cremosa, fácil de esfumar'],
+      fala: 'A paleta preferida da Tamires! ✨'
     },
     {
       id: 'perfume-arabe', cat: 'perfumes', selo: 'Importado', preco: 189.9, img: 'prod-perfume-arabe.webp',
       nome: 'Perfume árabe', marca: 'Perfumes árabes',
       desc: 'Fragrâncias marcantes, daquelas que não passam despercebidas. Informe a referência desejada ao finalizar.',
-      pontos: ['Para começar: A017, A002 e A024', 'Masculinos: A032, 005 e 443', 'Peça ajuda para escolher pelo WhatsApp']
+      pontos: ['Para começar: A017, A002 e A024', 'Masculinos: A032, 005 e 443', 'Peça ajuda para escolher pelo WhatsApp'],
+      fala: 'Perfume árabe anotado! Na hora de fechar eu pergunto a referência.',
+      pergunta: {
+        rotulo: 'Referência',
+        txt: 'Qual referência do *perfume árabe* você quer? Para começar, as queridinhas são A017, A002 e A024.',
+        opcoes: ['A017', 'A002', 'A024', 'A032', '005', '443', 'Quero ajuda']
+      }
     },
     {
       id: 'bronzer-ruby', cat: 'rosto', preco: 49.9, img: 'prod-bronzer.webp',
@@ -45,13 +55,19 @@
       id: 'lip-oil-ruby', cat: 'labios', selo: '4 cores', preco: 29.9, img: 'prod-lip-oil.webp',
       nome: 'Lip Oil Ruby Kisses', marca: 'Ruby Kisses',
       desc: 'Lábios macios, hidratados e com brilho para o dia a dia.',
-      pontos: ['Quatro cores disponíveis', 'Diga a cor escolhida ao finalizar o pedido']
+      pontos: ['Quatro cores disponíveis', 'Diga a cor escolhida ao finalizar o pedido'],
+      pergunta: {
+        rotulo: 'Cor',
+        txt: 'O *Lip Oil* tem quatro cores. Qual você quer? Pode escrever aqui ou decidir no atendimento.',
+        opcoes: ['Escolho no atendimento']
+      }
     },
     {
       id: 'mascara-panda', cat: 'olhos', preco: 44.9, img: 'prod-mascara.webp',
       nome: 'Máscara de cílios Panda', marca: 'Dailus',
       desc: 'Volume nos cílios sem bagunça na hora de tirar: forma uma película nos fios e sai com água morna.',
-      pontos: ['Sem o famoso efeito panda', 'Remoção prática com água morna']
+      pontos: ['Sem o famoso efeito panda', 'Remoção prática com água morna'],
+      fala: 'Volume sem o efeito panda. Boa escolha!'
     },
     {
       id: 'blush-liquido', cat: 'rosto', preco: 34.9, img: 'prod-blush.webp',
@@ -63,13 +79,24 @@
       id: 'corretivo-latika', cat: 'rosto', preco: 39.9, img: 'prod-corretivo.webp',
       nome: 'Corretivo líquido Latika', marca: 'Latika',
       desc: 'O item que a Kelly, da nossa equipe, levaria para a vida toda.',
-      pontos: ['Consulte os tons disponíveis']
+      pontos: ['Consulte os tons disponíveis'],
+      fala: 'O corretivo que a Kelly, da nossa equipe, levaria para a vida toda!',
+      pergunta: {
+        rotulo: 'Tom',
+        txt: 'E o tom do *corretivo Latika*?',
+        opcoes: ['Claro', 'Médio', 'Escuro', 'Quero ajuda']
+      }
     },
     {
       id: 'base-liquida', cat: 'rosto', preco: 69.9, img: 'prod-base.webp',
       nome: 'Base líquida', marca: 'Mascavo e outras marcas',
       desc: 'Bases de marcas brasileiras em vários tons de pele. Na loja, a equipe ajuda a acertar a cor.',
-      pontos: ['Informe o seu tom ao finalizar']
+      pontos: ['Informe o seu tom ao finalizar'],
+      pergunta: {
+        rotulo: 'Tom',
+        txt: 'Qual o seu tom de *base*? Se tiver dúvida, a equipe ajuda a acertar a cor.',
+        opcoes: ['Claro', 'Médio', 'Escuro', 'Quero ajuda']
+      }
     },
     {
       id: 'fixador-real-fix', cat: 'rosto', preco: 54.9, img: 'prod-fixador.webp',
@@ -87,13 +114,23 @@
       id: 'brand-collection', cat: 'perfumes', preco: 79.9, img: 'prod-brand.webp',
       nome: 'Perfume Brand Collection', marca: 'Brand Collection',
       desc: 'Fragrâncias inspiradas em clássicos da perfumaria, para estar sempre cheirosa.',
-      pontos: ['Informe a numeração desejada ao finalizar']
+      pontos: ['Informe a numeração desejada ao finalizar'],
+      pergunta: {
+        rotulo: 'Numeração',
+        txt: 'Qual numeração do *Brand Collection* você quer? Se não souber, a equipe indica pelo perfume de que você gosta.',
+        opcoes: ['Quero indicação']
+      }
     },
     {
       id: 'batom-vermelho', cat: 'labios', preco: 32.9, img: 'prod-batom.webp',
       nome: 'Batom vermelho', marca: '',
       desc: 'Um batom vermelho tem um impacto belíssimo. Clássico para olho neutro e boca marcada.',
-      pontos: ['Consulte as marcas e acabamentos disponíveis']
+      pontos: ['Consulte as marcas e acabamentos disponíveis'],
+      pergunta: {
+        rotulo: 'Acabamento',
+        txt: 'Para o *batom vermelho*: prefere acabamento matte ou cremoso?',
+        opcoes: ['Matte', 'Cremoso', 'Tanto faz']
+      }
     },
     {
       id: 'kit-pinceis', cat: 'acessorios', preco: 89.9, img: 'prod-pinceis.webp',
@@ -111,7 +148,12 @@
       id: 'kit-presente', cat: 'kits', selo: 'Presente', preco: 149.9, img: 'prod-kit.webp',
       nome: 'Kit presente Condessa', marca: '',
       desc: 'Kits pensados para presentear em datas especiais, com beleza, carinho e perfume.',
-      pontos: ['Montagem conforme a data e a disponibilidade', 'Retirada na loja ou entrega']
+      pontos: ['Montagem conforme a data e a disponibilidade', 'Retirada na loja ou entrega'],
+      pergunta: {
+        rotulo: 'Ocasião',
+        txt: 'O *kit presente* é para qual ocasião?',
+        opcoes: ['Aniversário', 'Natal', 'Dia das Mães', 'Outra']
+      }
     }
   ];
 
@@ -139,23 +181,38 @@
 
   /* ---------- Estado ---------- */
   var estado = { cat: 'todos', busca: '', ordem: 'destaque' };
-  var sacola = {}; // { id: quantidade }
 
-  try {
-    var salvo = JSON.parse(localStorage.getItem(CHAVE) || '{}');
-    Object.keys(salvo).forEach(function (id) {
-      var q = parseInt(salvo[id], 10);
-      if (porId[id] && q > 0) sacola[id] = Math.min(q, 99);
-    });
-  } catch (e) { /* storage indisponível: a sacola vale só nesta visita */ }
-
-  var salvar = function () {
-    try { localStorage.setItem(CHAVE, JSON.stringify(sacola)); } catch (e) { /* idem */ }
-  };
-
-  /* ---------- Avisos de preço ilustrativo ---------- */
+  /* ---------- Aviso de preço ilustrativo ---------- */
   $('aviso-preco').hidden = !PRECOS_ILUSTRATIVOS;
-  $('sacola-nota').hidden = !PRECOS_ILUSTRATIVOS;
+
+  /* ---------- Chat de pedidos (sacola + compra pelo WhatsApp) ---------- */
+  var chat = window.CondessaChat ? window.CondessaChat({
+    produtos: PRODUTOS,
+    whatsapp: WHATSAPP,
+    precosIlustrativos: PRECOS_ILUSTRATIVOS,
+    botaoSacola: $('abrir-sacola'),
+    contador: $('contador'),
+    aoVerProdutos: function () {
+      var alvo = $('produtos');
+      if (alvo) alvo.scrollIntoView({ behavior: comFx ? 'smooth' : 'auto', block: 'start' });
+    }
+  }) : null;
+
+  var abrirChat = $('abrir-chat');
+  if (abrirChat) {
+    abrirChat.addEventListener('click', function () {
+      if (chat) chat.abrir();
+      else window.open('https://wa.me/' + WHATSAPP, '_blank', 'noopener');
+    });
+  }
+
+  // Sem o chat (script bloqueado), o + ainda leva ao WhatsApp com o produto.
+  var adicionar = function (id, origem) {
+    if (chat) { chat.adicionar(id, origem); return; }
+    var p = porId[id];
+    if (!p) return;
+    window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Olá! Vim pelo site e quero: ' + p.nome), '_blank', 'noopener');
+  };
 
   /* ---------- Chips ---------- */
   var chips = $('chips');
@@ -198,6 +255,8 @@
     return lista;
   };
 
+  var miniatura = function (arquivo) { return arquivo.replace(/\.webp$/, '-480.webp'); };
+
   var ICONE_MAIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
   var cartao = function (p, n) {
@@ -209,12 +268,14 @@
     ver.setAttribute('data-ver', p.id);
     ver.setAttribute('aria-label', 'Ver detalhes de ' + p.nome);
     var img = new Image();
-    img.src = 'assets/img/' + p.img;
     img.alt = '';
     img.width = 800;
     img.height = 800;
     img.loading = 'lazy';
     img.decoding = 'async';
+    img.sizes = '(min-width: 1320px) 300px, (min-width: 1040px) 23vw, (min-width: 700px) 31vw, 47vw';
+    img.srcset = 'assets/img/' + miniatura(p.img) + ' 480w, assets/img/' + p.img + ' 800w';
+    img.src = 'assets/img/' + p.img;
     ver.appendChild(img);
     if (p.selo) ver.appendChild(criar('span', 'produto__selo', p.selo));
 
@@ -226,7 +287,7 @@
     var add = criar('button', 'produto__add');
     add.type = 'button';
     add.setAttribute('data-add', p.id);
-    add.setAttribute('aria-label', 'Adicionar ' + p.nome + ' à sacola');
+    add.setAttribute('aria-label', 'Adicionar ' + p.nome + ' ao pedido no chat');
     add.innerHTML = ICONE_MAIS;
     linha.appendChild(add);
     txt.appendChild(linha);
@@ -250,7 +311,11 @@
 
   grade.addEventListener('click', function (ev) {
     var add = ev.target.closest('[data-add]');
-    if (add) { adicionar(add.getAttribute('data-add'), 1, true); return; }
+    if (add) {
+      var foto = add.closest('.produto').querySelector('.produto__ver img');
+      adicionar(add.getAttribute('data-add'), foto);
+      return;
+    }
     var ver = ev.target.closest('[data-ver]');
     if (ver) abrirDetalhe(ver.getAttribute('data-ver'));
   });
@@ -275,180 +340,6 @@
       c.setAttribute('aria-pressed', c.getAttribute('data-cat') === 'todos' ? 'true' : 'false');
     });
     desenharGrade();
-  });
-
-  /* ---------- Aviso (toast) ---------- */
-  var aviso = $('aviso');
-  var tempoAviso;
-  var avisar = function (texto) {
-    aviso.textContent = texto;
-    aviso.classList.add('is-visivel');
-    clearTimeout(tempoAviso);
-    tempoAviso = setTimeout(function () { aviso.classList.remove('is-visivel'); }, 2200);
-  };
-
-  /* ---------- Sacola ---------- */
-  var painel = $('sacola');
-  var fundo = $('fundo');
-  var listaItens = $('itens');
-  var contador = $('contador');
-  var botaoSacola = $('abrir-sacola');
-  var focoAnterior = null;
-
-  var totalItens = function () {
-    return Object.keys(sacola).reduce(function (s, id) { return s + sacola[id]; }, 0);
-  };
-
-  var subtotal = function () {
-    return Object.keys(sacola).reduce(function (s, id) { return s + sacola[id] * porId[id].preco; }, 0);
-  };
-
-  var entregaEscolhida = function () {
-    var m = painel.querySelector('input[name="entrega"]:checked');
-    return m ? m.value : 'Retirada na loja';
-  };
-
-  var linkPedido = function () {
-    var linhas = ['Olá! Vim pelo site e quero fazer este pedido:', ''];
-    Object.keys(sacola).forEach(function (id) {
-      var p = porId[id];
-      linhas.push('• ' + sacola[id] + 'x ' + p.nome + ' — ' + moeda.format(p.preco * sacola[id]));
-    });
-    linhas.push('');
-    linhas.push('Subtotal: ' + moeda.format(subtotal()) + (PRECOS_ILUSTRATIVOS ? ' (valores a confirmar)' : ''));
-    linhas.push('Recebimento: ' + entregaEscolhida());
-    return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(linhas.join('\n'));
-  };
-
-  var linhaItem = function (id) {
-    var p = porId[id];
-    var li = criar('li', 'item');
-    var img = new Image();
-    img.src = 'assets/img/' + p.img;
-    img.alt = '';
-    img.width = 72;
-    img.height = 72;
-    li.appendChild(img);
-    li.appendChild(criar('span', 'item__nome', p.nome));
-    li.appendChild(criar('span', 'item__preco', moeda.format(p.preco * sacola[id])));
-
-    var qtd = criar('span', 'item__qtd');
-    var menos = criar('button', '', '−');
-    menos.type = 'button';
-    menos.setAttribute('data-menos', id);
-    menos.setAttribute('aria-label', 'Diminuir quantidade de ' + p.nome);
-    var saida = criar('output', '', String(sacola[id]));
-    saida.setAttribute('aria-label', 'Quantidade');
-    var mais = criar('button', '', '+');
-    mais.type = 'button';
-    mais.setAttribute('data-mais', id);
-    mais.setAttribute('aria-label', 'Aumentar quantidade de ' + p.nome);
-    qtd.appendChild(menos);
-    qtd.appendChild(saida);
-    qtd.appendChild(mais);
-    li.appendChild(qtd);
-
-    var tirar = criar('button', 'item__tirar', 'Remover');
-    tirar.type = 'button';
-    tirar.setAttribute('data-tirar', id);
-    tirar.setAttribute('aria-label', 'Remover ' + p.nome + ' da sacola');
-    li.appendChild(tirar);
-    return li;
-  };
-
-  var desenharSacola = function () {
-    var ids = Object.keys(sacola);
-    var n = totalItens();
-    listaItens.textContent = '';
-    ids.forEach(function (id) { listaItens.appendChild(linhaItem(id)); });
-    $('sacola-vazia').hidden = ids.length > 0;
-    $('sacola-pe').hidden = ids.length === 0;
-    $('subtotal').textContent = moeda.format(subtotal());
-    $('finalizar').href = linkPedido();
-    contador.hidden = n === 0;
-    contador.textContent = n > 99 ? '99+' : String(n);
-    botaoSacola.setAttribute('aria-label', n === 0 ? 'Abrir sacola (vazia)' : 'Abrir sacola (' + n + (n === 1 ? ' item)' : ' itens)'));
-  };
-
-  var adicionar = function (id, quanto, comAviso) {
-    if (!porId[id]) return;
-    var q = (sacola[id] || 0) + quanto;
-    if (q <= 0) delete sacola[id];
-    else sacola[id] = Math.min(q, 99);
-    salvar();
-    desenharSacola();
-    if (quanto > 0) {
-      contador.classList.remove('is-pulo');
-      void contador.offsetWidth; // reinicia a animação do contador
-      contador.classList.add('is-pulo');
-    }
-    if (comAviso) avisar(porId[id].nome + ' foi para a sacola');
-  };
-
-  var abrirSacola = function () {
-    focoAnterior = document.activeElement;
-    painel.hidden = false;
-    fundo.hidden = false;
-    raiz.style.overflow = 'hidden';
-    requestAnimationFrame(function () {
-      painel.classList.add('is-aberto');
-      fundo.classList.add('is-aberto');
-    });
-    painel.focus();
-  };
-
-  var fecharSacola = function () {
-    if (painel.hidden) return;
-    painel.classList.remove('is-aberto');
-    fundo.classList.remove('is-aberto');
-    raiz.style.overflow = '';
-    setTimeout(function () {
-      if (!painel.classList.contains('is-aberto')) { painel.hidden = true; fundo.hidden = true; }
-    }, comFx ? 480 : 0);
-    if (focoAnterior && focoAnterior.focus) focoAnterior.focus();
-  };
-
-  botaoSacola.addEventListener('click', abrirSacola);
-  $('fechar-sacola').addEventListener('click', fecharSacola);
-  $('continuar').addEventListener('click', fecharSacola);
-  fundo.addEventListener('click', fecharSacola);
-
-  $('esvaziar').addEventListener('click', function () {
-    sacola = {};
-    salvar();
-    desenharSacola();
-  });
-
-  listaItens.addEventListener('click', function (ev) {
-    var b = ev.target.closest('button');
-    if (!b) return;
-    if (b.hasAttribute('data-mais')) adicionar(b.getAttribute('data-mais'), 1);
-    else if (b.hasAttribute('data-menos')) adicionar(b.getAttribute('data-menos'), -1);
-    else if (b.hasAttribute('data-tirar')) adicionar(b.getAttribute('data-tirar'), -999);
-  });
-
-  painel.addEventListener('change', function (ev) {
-    if (ev.target.name === 'entrega') $('finalizar').href = linkPedido();
-  });
-
-  // Mantém o foco dentro da sacola enquanto ela está aberta.
-  painel.addEventListener('keydown', function (ev) {
-    if (ev.key !== 'Tab') return;
-    var focaveis = Array.prototype.filter.call(
-      painel.querySelectorAll('button, a[href], input'),
-      function (el) { return el.offsetParent !== null; }
-    );
-    if (!focaveis.length) return;
-    var primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
-    if (ev.shiftKey && (document.activeElement === primeiro || document.activeElement === painel)) {
-      ev.preventDefault(); ultimo.focus();
-    } else if (!ev.shiftKey && document.activeElement === ultimo) {
-      ev.preventDefault(); primeiro.focus();
-    }
-  });
-
-  document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && !painel.hidden) fecharSacola();
   });
 
   /* ---------- Detalhe ---------- */
@@ -483,7 +374,7 @@
   });
   $('detalhe-add').addEventListener('click', function () {
     if (!idDetalhe) return;
-    adicionar(idDetalhe, 1, true);
+    adicionar(idDetalhe, $('detalhe-img'));
     fecharDetalhe();
   });
 
@@ -505,5 +396,4 @@
 
   /* ---------- Início ---------- */
   desenharGrade();
-  desenharSacola();
 })();

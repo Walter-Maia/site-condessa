@@ -1,0 +1,4 @@
+# Agendamento: chaves e dados ficam só no servidor
+site/api/config.php
+site/api/dados/*
+!site/api/dados/.htaccess

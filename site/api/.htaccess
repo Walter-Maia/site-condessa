@@ -1,0 +1,10 @@
+# Só index.php responde pela web. Configuração, núcleo e dados ficam fechados.
+Options -Indexes
+
+<FilesMatch "^(config|config\.exemplo|nucleo)\.php$">
+  Require all denied
+</FilesMatch>
+
+<FilesMatch "\.(sqlite|sqlite3|db|lock|log)$">
+  Require all denied
+</FilesMatch>

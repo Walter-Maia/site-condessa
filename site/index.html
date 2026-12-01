@@ -9,25 +9,26 @@
   <!-- Prévia: fora dos buscadores enquanto preços e textos não forem confirmados. Remova esta linha no lançamento. -->
   <meta name="robots" content="noindex, nofollow">
   <!-- Decide a abertura antes da 1ª pintura: uma vez por sessão, nunca com âncora, aba oculta, movimento reduzido ou ?fx=0. ?intro=1 força. -->
-  <script>(function(){var d=document.documentElement;try{var q=new URLSearchParams(location.search);if(q.get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx");if(q.get("intro")!=="1"&&(sessionStorage.getItem("condessa-intro")||location.hash||document.hidden))return;d.classList.add("intro-active","intro-trava")}catch(e){}})();</script>
+  <script>(function(){var d=document.documentElement;addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt")});try{var q=new URLSearchParams(location.search);if(q.get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx");if(q.get("intro")!=="1"&&(sessionStorage.getItem("condessa-intro")||location.hash||document.hidden))return;d.classList.add("intro-active","intro-trava")}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/base.css?v=7">
-  <link rel="stylesheet" href="assets/css/home.css?v=7">
+  <link rel="stylesheet" href="assets/css/base.css?v=16">
+  <link rel="stylesheet" href="assets/css/home.css?v=16">
+  <!-- Chrome/Edge já buscam as duas páginas enquanto a pessoa escolhe: a passagem não espera a rede. -->
+  <script type="speculationrules">{"prefetch":[{"source":"list","urls":["studio","shop"]}]}</script>
 </head>
 <body class="home">
 
-  <!-- Abertura: letras desenhadas → assinatura → portas que se abrem para a escolha -->
+  <!-- Abertura: CONDESSA se escreve → "ONDESSA" sai → o C vai ao centro e vira o selo da escolha →
+       a linha dourada cresce do selo e as portas se abrem para o Studio e o Shop -->
   <div class="intro" id="intro" aria-hidden="true">
     <div class="intro__porta intro__porta--a"></div>
     <div class="intro__porta intro__porta--b"></div>
     <div class="intro__fresta"></div>
+    <span class="intro__selo"><svg viewBox="0 0 100 100" focusable="false"><circle cx="50" cy="50" r="50" pathLength="1"/></svg></span>
     <div class="intro__marca">
-      <svg class="intro__svg" viewBox="0 0 800 260" role="presentation" focusable="false">
-        <text class="intro__nome" x="407" y="138" text-anchor="middle"><tspan class="intro__l" style="--i:0">C</tspan><tspan class="intro__l" style="--i:1">O</tspan><tspan class="intro__l" style="--i:2">N</tspan><tspan class="intro__l" style="--i:3">D</tspan><tspan class="intro__l" style="--i:4">E</tspan><tspan class="intro__l" style="--i:5">S</tspan><tspan class="intro__l" style="--i:6">S</tspan><tspan class="intro__l" style="--i:7">A</tspan></text>
-        <line class="intro__fio" x1="330" y1="172" x2="470" y2="172" pathLength="1"></line>
-        <text class="intro__sub" x="412" y="214" text-anchor="middle">BEAUTY</text>
-      </svg>
+      <p class="intro__nome"><span class="intro__c"><span class="intro__l" style="--i:0">C</span></span><span class="intro__l intro__resto" style="--i:1">O</span><span class="intro__l intro__resto" style="--i:2">N</span><span class="intro__l intro__resto" style="--i:3">D</span><span class="intro__l intro__resto" style="--i:4">E</span><span class="intro__l intro__resto" style="--i:5">S</span><span class="intro__l intro__resto" style="--i:6">S</span><span class="intro__l intro__resto" style="--i:7">A</span></p>
+      <p class="intro__sub">BEAUTY</p>
     </div>
   </div>
 
@@ -41,8 +42,12 @@
   <main class="escolha" id="escolha">
     <h1 class="so-leitor">Condessa Beauty — escolha entre o Studio e o Shop</h1>
 
-    <a class="porta porta--studio" href="studio.html" data-porta>
-      <span class="porta__img"><img src="assets/img/cena-recepcao.webp" alt="" width="1920" height="1086" fetchpriority="high"></span>
+    <a class="porta porta--studio" href="studio" data-porta>
+      <!-- a mesma foto que abre o Studio: ao entrar, a porta vira a fachada sem corte -->
+      <span class="porta__img"><picture>
+        <source media="(orientation: portrait)" srcset="assets/img/cena-fachada-v.webp" width="1320" height="2334">
+        <img src="assets/img/cena-fachada.webp" alt="" width="2400" height="1357" fetchpriority="high">
+      </picture></span>
       <span class="porta__veu"></span>
       <span class="porta__txt">
         <span class="porta__rot">01 · Rua Jonas, 135</span>
@@ -52,7 +57,7 @@
       </span>
     </a>
 
-    <a class="porta porta--shop" href="shop.html" data-porta>
+    <a class="porta porta--shop" href="shop" data-porta>
       <span class="porta__img"><img src="assets/img/cena-shop.webp" alt="" width="1920" height="1086"></span>
       <span class="porta__veu"></span>
       <span class="porta__txt">
@@ -72,9 +77,10 @@
       <a href="https://www.instagram.com/condessabeautystudio/" target="_blank" rel="noopener">@condessabeautystudio</a>
       <a href="https://www.instagram.com/condessabshop/" target="_blank" rel="noopener">@condessabshop</a>
     </span>
+    <p class="assinatura"><a href="https://siteflux.com.br/" target="_blank" rel="noopener">Feito por <img src="assets/img/siteflux-assinatura.svg" width="435" height="72" alt="Siteflux" decoding="async"><span class="so-leitor"> (abre o site da Siteflux)</span></a></p>
   </footer>
 
-  <script src="assets/js/transicao.js?v=7" defer></script>
-  <script src="assets/js/home.js?v=7" defer></script>
+  <script src="assets/js/transicao.js?v=16" defer></script>
+  <script src="assets/js/home.js?v=16" defer></script>
 </body>
 </html>

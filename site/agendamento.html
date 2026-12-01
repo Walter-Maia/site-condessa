@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Agendar no Studio · Condessa Beauty</title>
+  <meta name="description" content="Agende o seu horário no Studio Condessa Beauty: escolha o procedimento, o dia e o horário, e confirme com o sinal via Pix. Rua Jonas, 135, Ipatinga.">
+  <meta name="theme-color" content="#f7f1e8">
+  <!-- Prévia: fora dos buscadores enquanto preços e textos não forem confirmados. Remova esta linha no lançamento. -->
+  <meta name="robots" content="noindex, nofollow">
+  <script>(function(){var d=document.documentElement;try{if(new URLSearchParams(location.search).get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx")}catch(e){}})();</script>
+  <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css?v=16">
+  <link rel="stylesheet" href="assets/css/agendamento.css?v=8">
+</head>
+<body class="ag">
+
+  <!-- Painel fixo da esquerda (só em telas largas) -->
+  <aside class="ag-vitrine" aria-label="Sobre o Studio">
+    <img class="ag-vitrine__foto" src="assets/img/cena-recepcao.webp" alt="" width="1920" height="1086" fetchpriority="high">
+    <span class="ag-vitrine__veu" aria-hidden="true"></span>
+    <div class="ag-vitrine__topo">
+      <a class="marca" href="studio.html" aria-label="Condessa Beauty — voltar ao Studio">
+        <span class="marca__nome">CONDESSA</span>
+        <span class="marca__sub">BEAUTY</span>
+      </a>
+      <a class="ag-vitrine__voltar" href="studio.html">Voltar ao Studio</a>
+    </div>
+    <div class="ag-vitrine__txt">
+      <p class="sobre">Agenda do Studio</p>
+      <h1 class="titulo">O seu horário <em>é inegociável.</em></h1>
+      <ul class="ag-vitrine__info">
+        <li><b>Onde</b><span>Rua Jonas, 135, Canaã · Ipatinga</span></li>
+        <li><b>Como</b><span>Escolha, marque e confirme com o sinal via Pix</span></li>
+        <li><b>Dúvidas</b><a data-zap-geral href="https://api.whatsapp.com/send?phone=5531975108617" target="_blank" rel="noopener">WhatsApp (31) 97510-8617</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="ag-app" id="app" aria-live="polite">
+    <noscript>
+      <div class="ag-sem-js">
+        <p>Para agendar por aqui é preciso ativar o JavaScript.</p>
+        <p>Você também pode marcar pela <a href="https://www.trinks.com/condessabeautystudio">agenda online na Trinks</a> ou pelo <a href="https://api.whatsapp.com/send?phone=5531975108617">WhatsApp do Studio</a>.</p>
+      </div>
+    </noscript>
+
+    <p class="ag-demo" id="aviso-demo" hidden>Modo demonstração: horários fictícios e Pix simulado. Nada é cobrado nem gravado na agenda.</p>
+
+    <!-- ============ Início ============ -->
+    <section class="ag-tela ag-inicio" data-tela="inicio" aria-labelledby="inicio-titulo">
+      <div class="ag-capa">
+        <img src="assets/img/cena-olhar.webp" alt="" width="1920" height="1086">
+        <span class="ag-capa__veu" aria-hidden="true"></span>
+        <div class="ag-capa__topo">
+          <a class="icone-btn ag-capa__btn" href="studio.html" aria-label="Voltar ao Studio">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </a>
+        </div>
+        <div class="ag-capa__marca" aria-hidden="true">
+          <span class="marca__nome">CONDESSA</span>
+          <span class="marca__sub">BEAUTY STUDIO</span>
+        </div>
+        <p class="ag-selo"><span class="ag-ponto"></span><span id="selo-agenda">Agenda aberta</span></p>
+      </div>
+
+      <div class="ag-cartao ag-boas-vindas">
+        <div class="ag-boas-vindas__cab">
+          <img class="ag-boas-vindas__foto" src="assets/img/proc-face-beauty.webp" alt="" width="720" height="900">
+          <div>
+            <p class="sobre">Studio · Ipatinga</p>
+            <h2 class="titulo" id="inicio-titulo">Condessa Beauty Studio</h2>
+            <p class="ag-boas-vindas__lead">Beleza com naturalidade, do primeiro passo ao último detalhe.</p>
+          </div>
+        </div>
+        <div class="ag-boas-vindas__dados">
+          <div>
+            <p class="ag-rotulo">Procedimentos</p>
+            <div class="ag-avatares" id="avatares"></div>
+          </div>
+          <div>
+            <p class="ag-rotulo">Como confirma</p>
+            <p class="ag-forte">Sinal via Pix</p>
+            <p class="ag-fraco">O resto é pago no Studio</p>
+          </div>
+        </div>
+        <button class="botao ag-botao-grande" type="button" data-ir="servicos">Agendar horário</button>
+        <p class="ag-centro ag-fraco">Escolha um ou mais procedimentos, o dia e o horário em poucos toques.</p>
+        <button class="ag-link" type="button" data-ir="consulta">Já agendei · ver meu horário</button>
+      </div>
+    </section>
+
+    <!-- Cabeçalho dos passos -->
+    <header class="ag-cab" id="cab" hidden>
+      <button class="icone-btn" type="button" id="voltar" aria-label="Voltar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="ag-cab__txt">
+        <h2 class="titulo" id="cab-titulo">Escolha o procedimento</h2>
+        <p id="cab-passo">Passo 1 de 3</p>
+      </div>
+      <button class="icone-btn" type="button" id="fechar" aria-label="Sair do agendamento">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="ag-progresso" id="progresso" aria-hidden="true"><span></span><span></span><span></span></div>
+    </header>
+
+    <!-- ============ Passo 1 · Procedimento ============ -->
+    <section class="ag-tela" data-tela="servicos" hidden aria-label="Escolha os procedimentos">
+      <p class="ag-fraco ag-dica">Pode escolher mais de um: eles são feitos um depois do outro, a partir do horário que você marcar.</p>
+      <div class="ag-chips" id="chips-categoria" role="tablist" aria-label="Categorias"></div>
+      <div class="ag-grade" id="grade-servicos"></div>
+    </section>
+
+    <!-- ============ Passo 2 · Dia e horário ============ -->
+    <section class="ag-tela" data-tela="horario" hidden aria-label="Escolha o dia e o horário">
+      <div class="ag-escolhido" id="escolhido-servico"></div>
+      <h3 class="ag-subtitulo">Dia</h3>
+      <div class="ag-mes">
+        <button class="icone-btn" type="button" id="mes-ant" aria-label="Semana anterior">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <p class="ag-mes__nome" id="mes-nome" aria-live="polite"></p>
+        <button class="icone-btn" type="button" id="mes-prox" aria-label="Próxima semana">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div id="dias" aria-label="Dias da semana"></div>
+      <h3 class="ag-subtitulo">Com quem</h3>
+      <div class="ag-chips ag-chips--prof" id="profissionais" role="radiogroup" aria-label="Profissional"></div>
+      <div id="horarios" class="ag-horarios"></div>
+    </section>
+
+    <!-- ============ Passo 3 · Seus dados ============ -->
+    <section class="ag-tela" data-tela="dados" hidden aria-label="Seus dados">
+      <div class="ag-resumo" id="resumo"></div>
+      <form class="ag-form" id="form-dados" novalidate>
+        <label class="ag-campo">
+          <span>Seu nome</span>
+          <input name="nome" type="text" autocomplete="name" placeholder="Nome completo" required minlength="3" maxlength="80">
+        </label>
+        <label class="ag-campo">
+          <span>WhatsApp</span>
+          <input name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(31) 90000-0000" required>
+        </label>
+        <label class="ag-campo">
+          <span>E-mail <small>(para o comprovante do Pix)</small></span>
+          <input name="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" required maxlength="120">
+        </label>
+        <label class="ag-campo">
+          <span>Observação <small>(opcional)</small></span>
+          <textarea name="obs" rows="3" maxlength="300" placeholder="Alguma preferência ou aviso para a equipe?"></textarea>
+        </label>
+        <label class="ag-aceite">
+          <input name="aceite" type="checkbox" required>
+          <span>Concordo com o uso dos meus dados para realizar o agendamento e com a política abaixo.</span>
+        </label>
+        <p class="ag-politica" id="politica"></p>
+        <p class="ag-erro" id="erro-dados" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <!-- ============ Pagamento (Pix) ============ -->
+    <section class="ag-tela ag-pagamento" data-tela="pagamento" hidden aria-label="Pagamento do sinal">
+      <div class="ag-cartao ag-pix">
+        <p class="sobre">Sinal via Pix</p>
+        <p class="ag-pix__valor" id="pix-valor">R$ 0,00</p>
+        <p class="ag-fraco" id="pix-resumo"></p>
+        <div class="ag-pix__qr" id="pix-qr"></div>
+        <div class="ag-pix__copia">
+          <input id="pix-codigo" type="text" readonly aria-label="Código Pix copia e cola">
+          <button class="botao" type="button" id="pix-copiar">Copiar</button>
+        </div>
+        <div class="ag-espera" id="pix-status">
+          <span class="ag-ponto ag-ponto--pulsa"></span>
+          <span>Aguardando o pagamento… <b id="pix-tempo">30:00</b></span>
+        </div>
+        <p class="ag-fraco ag-centro">Assim que o Pix cair, o horário é confirmado sozinho na agenda do Studio. Pode deixar esta tela aberta.</p>
+        <button class="botao botao--linha" type="button" id="pix-simular" hidden>Simular pagamento aprovado</button>
+      </div>
+      <button class="ag-link" type="button" id="pix-cancelar">Escolher outro horário</button>
+    </section>
+
+    <!-- ============ Confirmado ============ -->
+    <section class="ag-tela ag-fim" data-tela="confirmado" hidden aria-labelledby="fim-titulo">
+      <div class="ag-fim__icone" aria-hidden="true">
+        <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+      </div>
+      <p class="sobre ag-centro" id="fim-sobre">Horário confirmado</p>
+      <h2 class="titulo ag-centro" id="fim-titulo">Te esperamos no Studio.</h2>
+      <p class="ag-centro ag-fraco" id="fim-lead">O sinal foi recebido e o horário já está na nossa agenda.</p>
+      <div class="ag-resumo" id="fim-resumo"></div>
+      <div class="ag-fim__acoes">
+        <button class="botao" type="button" id="fim-calendario">Salvar no calendário</button>
+        <a class="botao botao--linha" id="fim-zap" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+      <a class="ag-link" href="studio.html">Voltar ao site</a>
+    </section>
+
+    <!-- ============ Já agendei ============ -->
+    <section class="ag-tela" data-tela="consulta" hidden aria-label="Consultar agendamento">
+      <p class="ag-fraco">Digite o código que apareceu na confirmação e o WhatsApp usado no agendamento.</p>
+      <form class="ag-form" id="form-consulta" novalidate>
+        <label class="ag-campo">
+          <span>Código</span>
+          <input name="codigo" type="text" autocomplete="off" autocapitalize="characters" placeholder="Ex.: CDS-7K4P" required maxlength="12">
+        </label>
+        <label class="ag-campo">
+          <span>WhatsApp</span>
+          <input name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(31) 90000-0000" required>
+        </label>
+        <button class="botao ag-botao-grande" type="submit">Ver meu horário</button>
+        <p class="ag-erro" id="erro-consulta" role="alert" hidden></p>
+      </form>
+      <div class="ag-resumo" id="consulta-resultado" hidden></div>
+    </section>
+
+    <!-- Barra fixa de baixo -->
+    <div class="ag-barra" id="barra" hidden>
+      <div class="ag-barra__txt">
+        <b id="barra-titulo">Nenhum procedimento</b>
+        <span id="barra-sub">Escolha para continuar</span>
+      </div>
+      <button class="botao" type="button" id="barra-botao" disabled>Continuar</button>
+    </div>
+  </main>
+
+  <script src="assets/js/agendamento.js?v=9" defer></script>
+</body>
+</html>

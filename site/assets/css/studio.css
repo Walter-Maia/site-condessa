@@ -191,6 +191,55 @@ html.fx .entrada__role {
   }
 }
 
+/* ---------- Chegando pela porta da home ----------
+   A home termina nesta mesma foto, em tela cheia e sem zoom. Com View Transitions
+   o palco inteiro recebe o nome "cena" e a foto da porta se funde nele; sem elas
+   a página abre direto (sem o fade do body), então a foto continua no lugar.
+   Nos dois casos os textos sobem por cima da fachada. */
+html.vem-da-home .entrada__palco {
+  view-transition-name: cena;
+}
+
+html.vem-da-home body {
+  animation: none;
+}
+
+html.fx.vem-da-home .entrada__txt > * {
+  animation: entrada-sobe 1s var(--ease) backwards;
+  animation-delay: calc(0.32s + var(--n, 0) * 0.1s);
+}
+
+.entrada__txt .titulo {
+  --n: 1;
+}
+
+.entrada__lead {
+  --n: 2;
+}
+
+html.fx.vem-da-home .entrada__role,
+html.fx.vem-da-home .entrada__veu,
+html.fx.vem-da-home .entrada__palco::before {
+  animation: entrada-aparece 0.9s 0.2s ease backwards;
+}
+
+html.fx.vem-da-home .entrada__role {
+  animation-delay: 0.9s;
+}
+
+@keyframes entrada-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+
+@keyframes entrada-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
 /* barra de progresso da página no cabeçalho */
 .topo__progresso {
   position: absolute;
@@ -666,4 +715,65 @@ html.fx .sala__cab {
 .rodape {
   position: relative;
   z-index: 1;
+}
+
+/* ---------- Agendar ----------
+   Botão na entrada e botão flutuante no celular (onde o "Agendar" do topo some).
+   Os dois abrem a página /agendamento em outra aba. */
+
+.entrada__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.4rem;
+}
+
+.agendar-flutuante {
+  position: fixed;
+  right: var(--gut);
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 52px;
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  background: var(--cafe);
+  color: var(--marfim);
+  box-shadow: 0 16px 34px -14px rgba(42, 28, 20, 0.6);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+  transition: opacity 0.35s var(--ease), transform 0.45s var(--ease), background-color 0.3s;
+}
+
+.agendar-flutuante svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.agendar-flutuante.is-visivel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.agendar-flutuante:hover {
+  background: var(--moca);
+}
+
+@media (min-width: 900px) {
+  .agendar-flutuante {
+    display: none;
+  }
 }

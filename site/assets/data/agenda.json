@@ -1,0 +1,114 @@
+{
+  "_leia": "Catálogo do agendamento do Studio. Lido pela página /agendamento e pelo backend (api/). trinksId = ID do serviço na Trinks (link 'Agendar' da página pública trinks.com/condessabeautystudio). minutos e preco seguem a Trinks; o backend usa estes valores, nunca os enviados pelo navegador.",
+  "estudio": {
+    "nome": "Condessa Beauty Studio",
+    "endereco": "Rua Jonas, 135, Canaã, Ipatinga · MG",
+    "mapa": "https://www.google.com/maps/search/?api=1&query=Rua+Jonas%2C+135%2C+Ipatinga+MG",
+    "whatsapp": "5531975108617",
+    "whatsappTexto": "(31) 97510-8617",
+    "instagram": "https://www.instagram.com/condessabeautystudio/",
+    "trinks": "https://www.trinks.com/condessabeautystudio"
+  },
+  "regras": {
+    "sinalPercentual": 30,
+    "sinalMinimo": 20,
+    "minutosParaPagar": 30,
+    "antecedenciaMinutos": 120,
+    "diasAFrente": 119,
+    "intervaloMinutos": 30,
+    "politica": "Para garantir o horário, o agendamento é confirmado depois do sinal via Pix. O restante é pago no Studio. Cancelamento ou remarcação sem custo até 24h antes; depois disso, ou em caso de falta, o sinal não é devolvido."
+  },
+  "demo": {
+    "_leia": "Usado só no modo demonstração (sem chaves configuradas no backend). Horários fictícios. Quem atende cada procedimento: porServico vale antes de porCategoria. No modo real isso vem da Trinks (cadastro de quem faz cada serviço).",
+    "abre": "09:00",
+    "fecha": "19:00",
+    "fechadoDiasSemana": [0],
+    "responsaveis": {
+      "porCategoria": {
+        "cabelo": ["João", "John"],
+        "olhar": ["Tamires"],
+        "rosto": ["Tamires"],
+        "producoes": ["Emilly", "Tamires"],
+        "nails": ["Sophia"],
+        "bem-estar": ["Sophia"],
+        "cursos": ["Tamires"]
+      },
+      "porServico": {
+        "hidratacao-prime": ["John"],
+        "tratamento-natylla": ["John"],
+        "maquiagem-tamires": ["Tamires"],
+        "maquiagem-equipe": ["Emilly"],
+        "penteado-noiva": ["João", "John"],
+        "penteado": ["João", "John"],
+        "cachos": ["João", "John"],
+        "daminha": ["João", "John"]
+      }
+    }
+  },
+  "categorias": [
+    { "id": "cabelo", "nome": "Cabelo", "img": "assets/img/proc-corte-mechas.webp" },
+    { "id": "olhar", "nome": "Olhar", "img": "assets/img/proc-sobrancelhas.webp" },
+    { "id": "rosto", "nome": "Rosto & Lábios", "img": "assets/img/proc-labios.webp" },
+    { "id": "producoes", "nome": "Produções & Noivas", "img": "assets/img/proc-noivas.webp" },
+    { "id": "nails", "nome": "Nails", "img": "assets/img/proc-nails.webp" },
+    { "id": "bem-estar", "nome": "Bem-estar", "img": "assets/img/proc-cone-chines.webp" },
+    { "id": "cursos", "nome": "Cursos", "img": "assets/img/proc-curso.webp" }
+  ],
+  "servicos": [
+    { "id": "mega-hair", "trinksId": 8398043, "cat": "cabelo", "nome": "Mega Hair", "sub": "Aplicação ou manutenção", "minutos": 60, "preco": 350, "img": "assets/img/proc-megahair.webp", "desc": "Fios escolhidos com você e acabamento tão natural que você esquece que está usando." },
+    { "id": "realinhamento", "trinksId": 8494160, "cat": "cabelo", "nome": "Realinhamento Térmico", "minutos": 120, "preco": 250, "img": "assets/img/proc-realinhamento.webp", "desc": "Fios alinhados, leves e com brilho. Com ou sem formol." },
+    { "id": "corte-feminino", "trinksId": 8390151, "cat": "cabelo", "nome": "Corte Feminino", "minutos": 60, "preco": 190, "img": "assets/img/proc-corte-mechas.webp", "desc": "Corte com higienização e secagem." },
+    { "id": "corte-masculino", "trinksId": 8390138, "cat": "cabelo", "nome": "Corte Masculino", "minutos": 30, "preco": 35, "img": "assets/img/proc-corte-mechas.webp", "desc": "Corte com higienização e secagem." },
+    { "id": "mechas", "trinksId": 8390127, "cat": "cabelo", "nome": "Mechas", "minutos": 90, "preco": 850, "img": "assets/img/proc-corte-mechas.webp", "desc": "Clareamento ou coloração de mechas largas, em contraste com a cor natural dos fios." },
+    { "id": "teste-mechas", "trinksId": 11182830, "cat": "cabelo", "nome": "Teste de Mechas", "minutos": 60, "preco": 50, "img": "assets/img/proc-corte-mechas.webp", "desc": "Teste em uma mecha para saber se o cabelo está pronto para o clareamento." },
+    { "id": "coloracao", "trinksId": 8390132, "cat": "cabelo", "nome": "Coloração", "sub": "Coloração ou tonalização", "minutos": 60, "preco": 170, "img": "assets/img/proc-realinhamento.webp", "desc": "Tintura dos cabelos com produtos do Studio." },
+    { "id": "escova", "trinksId": 8390139, "cat": "cabelo", "nome": "Escova Simples", "minutos": 30, "preco": 70, "img": "assets/img/proc-realinhamento.webp", "desc": "Lavagem e escova." },
+    { "id": "escova-prancha", "trinksId": 8390134, "cat": "cabelo", "nome": "Escova e Prancha", "sub": "ou babyliss", "minutos": 60, "preco": 120, "img": "assets/img/proc-realinhamento.webp", "desc": "Lavagem, escova e finalização com prancha ou babyliss." },
+    { "id": "hidratacao", "trinksId": 8390141, "cat": "cabelo", "nome": "Hidratação", "minutos": 30, "preco": 160, "img": "assets/img/proc-megahair.webp", "desc": "Hidratação dos fios." },
+    { "id": "hidratacao-cpr", "trinksId": 8390153, "cat": "cabelo", "nome": "Hidratação CPR", "sub": "Senscience", "minutos": 60, "preco": 200, "img": "assets/img/proc-megahair.webp", "desc": "Tratamento fortificante e restaurador para fios muito danificados por química." },
+    { "id": "hidratacao-prime", "trinksId": 8390144, "cat": "cabelo", "nome": "Hidratação Prime Solution", "sub": "Nátylla", "minutos": 60, "preco": 200, "img": "assets/img/proc-megahair.webp", "desc": "Hidratação com o Prime Solution da Nátylla." },
+    { "id": "tratamento-natylla", "trinksId": 10806801, "cat": "cabelo", "nome": "Tratamento Nátylla", "minutos": 60, "preco": 150, "img": "assets/img/proc-megahair.webp", "desc": "Tratamento com a linha Nátylla." },
+    { "id": "triondas", "trinksId": 11119341, "cat": "cabelo", "nome": "Triondas", "minutos": 90, "preco": 150, "img": "assets/img/proc-megahair.webp", "desc": "Técnica Triondas." },
+
+    { "id": "design-sobrancelha", "trinksId": 8390193, "cat": "olhar", "nome": "Design de Sobrancelha", "minutos": 30, "preco": 55, "img": "assets/img/proc-sobrancelhas.webp", "desc": "Um desenho pensado para equilibrar os seus traços." },
+    { "id": "design-coloracao", "trinksId": 14694327, "cat": "olhar", "nome": "Design com Coloração", "minutos": 30, "preco": 75, "img": "assets/img/proc-sobrancelhas.webp", "desc": "Design da sobrancelha com coloração dos fios." },
+    { "id": "brow-lamination", "trinksId": 8398042, "cat": "olhar", "nome": "Brow Lamination", "minutos": 60, "preco": 150, "img": "assets/img/proc-full-brows.webp", "desc": "Alinhamento dos pelos da sobrancelha." },
+    { "id": "full-brows", "trinksId": 8496754, "cat": "olhar", "nome": "Full Brows", "minutos": 30, "preco": 160, "img": "assets/img/proc-full-brows.webp", "desc": "Procedimento para estimular o crescimento da sobrancelha." },
+    { "id": "nanofios", "trinksId": 9000438, "cat": "olhar", "nome": "Nanofios", "minutos": 120, "preco": 1080, "img": "assets/img/proc-nanofios.webp", "desc": "Nanopigmentação de sobrancelhas, fio a fio." },
+    { "id": "lash-lifting", "trinksId": 8398040, "cat": "olhar", "nome": "Lash Lifting", "minutos": 60, "preco": 160, "img": "assets/img/proc-lash-lifting.webp", "desc": "Curvatura e coloração dos cílios naturais." },
+
+    { "id": "hidragloss", "trinksId": 8398039, "cat": "rosto", "nome": "Hidragloss", "minutos": 60, "preco": 150, "img": "assets/img/proc-labios.webp", "desc": "Hidratação intensa dos lábios." },
+    { "id": "nanolips", "trinksId": 9000440, "cat": "rosto", "nome": "Nanolips", "minutos": 90, "preco": 670, "img": "assets/img/proc-labios.webp", "desc": "Nanopigmentação dos lábios." },
+    { "id": "depilacao-rosto", "trinksId": 8390211, "cat": "rosto", "nome": "Depilação de Rosto", "sub": "com linha", "minutos": 30, "preco": 90, "img": "assets/img/proc-face-beauty.webp", "desc": "Fios retirados pela raiz com linha, para uma pele mais lisa." },
+    { "id": "depilacao-buco", "trinksId": 8390216, "cat": "rosto", "nome": "Depilação de Buço", "sub": "com linha", "minutos": 30, "preco": 25, "img": "assets/img/proc-face-beauty.webp", "desc": "Fios retirados pela raiz com linha." },
+
+    { "id": "maquiagem-tamires", "trinksId": 8390182, "cat": "producoes", "nome": "Maquiagem com a Tamires", "minutos": 60, "preco": 250, "img": "assets/img/proc-face-beauty.webp", "desc": "Maquiagem feita pela Tamires." },
+    { "id": "maquiagem-equipe", "trinksId": 8390189, "cat": "producoes", "nome": "Maquiagem", "sub": "com a equipe", "minutos": 60, "preco": 200, "img": "assets/img/proc-face-beauty.webp", "desc": "Maquiagem feita pela equipe do Studio." },
+    { "id": "maquiagem-noiva", "trinksId": 8415919, "cat": "producoes", "nome": "Maquiagem de Noiva", "minutos": 60, "preco": 220, "img": "assets/img/proc-noivas.webp", "desc": "A make do grande dia." },
+    { "id": "penteado-noiva", "trinksId": 8415926, "cat": "producoes", "nome": "Penteado de Noiva", "minutos": 60, "preco": 160, "img": "assets/img/proc-noivas.webp", "desc": "Penteado para a cerimônia. A troca de penteado no local pode ser combinada com a equipe." },
+    { "id": "penteado", "trinksId": 8390180, "cat": "producoes", "nome": "Penteado", "minutos": 60, "preco": 160, "img": "assets/img/proc-noivas.webp", "desc": "Penteado para o seu evento." },
+    { "id": "cachos", "trinksId": 8390181, "cat": "producoes", "nome": "Babyliss / Cachos", "minutos": 60, "preco": 70, "img": "assets/img/proc-realinhamento.webp", "desc": "Cachos feitos à mão ou com babyliss." },
+    { "id": "daminha", "trinksId": 8420194, "cat": "producoes", "nome": "Daminha", "minutos": 60, "preco": 250, "img": "assets/img/proc-noivas.webp", "desc": "Penteado de daminha, com coques e estilos à escolha." },
+
+    { "id": "blindagem-pes", "trinksId": 9001042, "cat": "nails", "nome": "Blindagem dos Pés", "minutos": 90, "preco": 40, "img": "assets/img/proc-nails.webp", "desc": "Uma camada fina de gel nos pés para a esmaltação durar mais." },
+
+    { "id": "cone-chines", "trinksId": 8450110, "cat": "bem-estar", "nome": "Cone Chinês", "minutos": 60, "preco": 100, "img": "assets/img/proc-cone-chines.webp", "desc": "Ritual de relaxamento com cones, em ambiente tranquilo." },
+
+    { "id": "curso-make-iniciante", "trinksId": 8398051, "cat": "cursos", "nome": "Maquiagem Profissional", "sub": "Iniciante", "minutos": 150, "preco": 2675, "img": "assets/img/proc-curso.webp", "desc": "Formação dentro do Studio, com prática em modelo desde o primeiro dia." },
+    { "id": "curso-make-avancado-1", "trinksId": 10295333, "cat": "cursos", "nome": "Maquiagem Profissional", "sub": "Avançado · 1 dia", "minutos": 510, "preco": 950, "img": "assets/img/proc-curso.webp", "desc": "Para quem já atua: técnicas para noivas, formandas e produções." },
+    { "id": "curso-make-avancado-2", "trinksId": 10295340, "cat": "cursos", "nome": "Maquiagem Profissional", "sub": "Avançado · 2 dias", "minutos": 510, "preco": 1500, "img": "assets/img/proc-curso.webp", "desc": "Para quem já atua: técnicas para noivas, formandas e produções.", "aviso": "Você marca o primeiro dia; o segundo é combinado com a equipe." },
+    { "id": "curso-automaquiagem", "trinksId": 8398044, "cat": "cursos", "nome": "Automaquiagem", "sub": "Individual", "minutos": 240, "preco": 300, "img": "assets/img/proc-curso.webp", "desc": "Aprenda a se maquiar para o dia a dia e para eventos." },
+    { "id": "curso-automaquiagem-dupla", "trinksId": 8398049, "cat": "cursos", "nome": "Automaquiagem", "sub": "Dupla ou trio · por pessoa", "minutos": 300, "preco": 250, "img": "assets/img/proc-curso.webp", "desc": "O mesmo curso, com amigas. Valor por pessoa." },
+    { "id": "curso-penteado-basico", "trinksId": 9715746, "cat": "cursos", "nome": "Penteado", "sub": "Básico · 2 dias", "minutos": 540, "preco": 1200, "img": "assets/img/proc-curso.webp", "desc": "Para quem quer entrar na área de penteados profissionais.", "aviso": "Você marca o primeiro dia; o segundo é combinado com a equipe." },
+    { "id": "curso-penteado-avancado-1", "trinksId": 9715757, "cat": "cursos", "nome": "Penteado", "sub": "Avançado · 1 dia", "minutos": 540, "preco": 850, "img": "assets/img/proc-curso.webp", "desc": "Penteados mais elaborados para quem já tem a base." },
+    { "id": "curso-penteado-avancado-2", "trinksId": 9715758, "cat": "cursos", "nome": "Penteado", "sub": "Avançado · 2 dias", "minutos": 540, "preco": 1400, "img": "assets/img/proc-curso.webp", "desc": "Penteados mais elaborados para quem já tem a base.", "aviso": "Você marca o primeiro dia; o segundo é combinado com a equipe." },
+    { "id": "curso-design-1", "trinksId": 9752931, "cat": "cursos", "nome": "Design Estratégico", "sub": "1 dia", "minutos": 510, "preco": 600, "img": "assets/img/proc-curso.webp", "desc": "Design voltado para a recuperação da sobrancelha." },
+    { "id": "curso-design-2", "trinksId": 9437786, "cat": "cursos", "nome": "Design Estratégico", "sub": "2 dias", "minutos": 510, "preco": 1080, "img": "assets/img/proc-curso.webp", "desc": "Design voltado para a recuperação da sobrancelha.", "aviso": "Você marca o primeiro dia; o segundo é combinado com a equipe." },
+    { "id": "curso-brow-lamination", "trinksId": 9752920, "cat": "cursos", "nome": "Brow Lamination", "sub": "Curso", "minutos": 510, "preco": 680, "img": "assets/img/proc-curso.webp", "desc": "A técnica que deixa os fios alinhados e marcados." },
+    { "id": "curso-lash-1", "trinksId": 9715509, "cat": "cursos", "nome": "Lash Lifting", "sub": "Curso · 1 dia", "minutos": 540, "preco": 700, "img": "assets/img/proc-curso.webp", "desc": "Curvatura dos cílios naturais, da teoria à prática." },
+    { "id": "curso-lash-2", "trinksId": 9715520, "cat": "cursos", "nome": "Lash Lifting", "sub": "Curso · 2 dias", "minutos": 540, "preco": 1200, "img": "assets/img/proc-curso.webp", "desc": "Curvatura dos cílios naturais, da teoria à prática.", "aviso": "Você marca o primeiro dia; o segundo é combinado com a equipe." },
+    { "id": "curso-hidragloss-1", "trinksId": 9752925, "cat": "cursos", "nome": "Hidragloss", "sub": "Curso · 1 dia", "minutos": 510, "preco": 700, "img": "assets/img/proc-curso.webp", "desc": "Hidratação labial com ácido hialurônico." },
+    { "id": "curso-hidragloss-2", "trinksId": 9752926, "cat": "cursos", "nome": "Hidragloss", "sub": "Curso · 2 dias", "minutos": 510, "preco": 1200, "img": "assets/img/proc-curso.webp", "desc": "Hidratação labial com ácido hialurônico.", "aviso": "Você marca o primeiro dia; o segundo é combinado com a equipe." },
+    { "id": "curso-nanofios", "trinksId": 10679041, "cat": "cursos", "nome": "Nanofios VIP", "sub": "Individual · 2 dias", "minutos": 480, "preco": 3570, "img": "assets/img/proc-curso.webp", "desc": "Nanopigmentação fio a fio, em aula individual.", "aviso": "Você marca o primeiro dia; o segundo é combinado com a equipe." }
+  ]
+}

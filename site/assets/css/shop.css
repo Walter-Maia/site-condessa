@@ -1,4 +1,5 @@
-/* Shop: vitrine, catálogo com filtros, sacola e detalhe do produto */
+/* Shop: vitrine, catálogo com filtros e detalhe do produto.
+   A sacola e o pedido ficam no chat (chat.css / chat.js). */
 
 body.shop {
   padding-top: var(--topo);
@@ -99,6 +100,16 @@ body.shop {
   }
 }
 
+/* Chegando pela porta da home com View Transitions: a foto da porta já vem
+   voando até aqui (nome "cena"); o zoom de entrada ficaria repetido. */
+html.vem-da-home .vitrine__img {
+  view-transition-name: cena;
+}
+
+html.vt.vem-da-home .vitrine__img img {
+  animation: none;
+}
+
 @media (min-width: 900px) {
   .vitrine {
     grid-template-columns: 1fr 1.05fr;
@@ -118,74 +129,12 @@ body.shop {
   }
 }
 
-/* ===================== Marcas (letreiro) ===================== */
-
-.marcas {
-  overflow: hidden;
-  border-block: 1px solid rgba(58, 38, 25, 0.12);
-  background: var(--marfim);
-}
-
-.marcas__trilho {
-  display: flex;
-  width: max-content;
-  animation: letreiro 38s linear infinite;
-}
-
-.marcas:hover .marcas__trilho {
-  animation-play-state: paused;
-}
-
-.marcas__lista {
-  display: flex;
-  flex: none;
-}
-
-.marcas__lista li {
-  display: flex;
-  align-items: center;
-  gap: clamp(1.4rem, 3vw, 2.6rem);
-  padding: 1.05rem 0 1.05rem clamp(1.4rem, 3vw, 2.6rem);
-  font-family: var(--serif-texto);
-  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.55rem);
-  color: var(--moca);
-  white-space: nowrap;
-}
-
-.marcas__lista li::after {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--ouro);
-}
-
-@keyframes letreiro {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-html.no-fx .marcas__trilho {
-  animation: none;
-  width: auto;
-  flex-wrap: wrap;
-}
-
-html.no-fx .marcas__lista {
-  flex-wrap: wrap;
-}
-
-html.no-fx .marcas__lista[aria-hidden="true"] {
-  display: none;
-}
-
 /* ===================== Catálogo ===================== */
 
 .catalogo {
   max-width: 1320px;
   margin: 0 auto;
-  padding: clamp(3rem, 7vw, 6rem) var(--gut) clamp(3rem, 7vw, 6rem);
+  padding: clamp(1rem, 3vw, 2.5rem) var(--gut) clamp(3rem, 7vw, 6rem);
 }
 
 .catalogo__cab {
@@ -556,6 +505,10 @@ html.no-fx .marcas__lista[aria-hidden="true"] {
   color: var(--moca);
 }
 
+.como__acao {
+  margin-top: clamp(1.6rem, 3.5vw, 2.4rem);
+}
+
 /* ===================== A loja ===================== */
 
 .loja__grade {
@@ -633,255 +586,6 @@ html.no-fx .marcas__lista[aria-hidden="true"] {
   .loja__acoes .botao {
     width: 100%;
   }
-}
-
-/* ===================== Sacola ===================== */
-
-.fundo-escuro {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  background: rgba(42, 28, 20, 0.5);
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-
-.fundo-escuro.is-aberto {
-  opacity: 1;
-}
-
-.sacola {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 80;
-  display: flex;
-  flex-direction: column;
-  width: min(100%, 430px);
-  background: var(--creme);
-  box-shadow: -24px 0 60px -30px rgba(42, 28, 20, 0.6);
-  transform: translateX(104%);
-  transition: transform 0.5s var(--ease);
-}
-
-.sacola[hidden],
-.fundo-escuro[hidden] {
-  display: none;
-}
-
-.sacola.is-aberto {
-  transform: none;
-}
-
-.sacola:focus {
-  outline: none;
-}
-
-.sacola__cab {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: none;
-  padding: 1rem 1.2rem 0.8rem 1.5rem;
-  border-bottom: 1px solid rgba(58, 38, 25, 0.1);
-}
-
-.sacola__cab .titulo {
-  font-size: 1.9rem;
-}
-
-.sacola__corpo {
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0.4rem 1.5rem;
-}
-
-.sacola__vazia {
-  display: grid;
-  justify-items: start;
-  gap: 0.8rem;
-  padding: 2.5rem 0;
-}
-
-.sacola__vazia .titulo {
-  font-size: 2rem;
-}
-
-.sacola__vazia[hidden] {
-  display: none;
-}
-
-.item {
-  display: grid;
-  grid-template-columns: 72px 1fr auto;
-  gap: 0.2rem 0.9rem;
-  align-items: center;
-  padding: 1rem 0;
-  border-bottom: 1px solid rgba(58, 38, 25, 0.1);
-}
-
-.item img {
-  grid-row: span 2;
-  width: 72px;
-  height: 72px;
-  border-radius: 12px;
-  object-fit: cover;
-  background: var(--areia);
-}
-
-.item__nome {
-  font-family: var(--serif-texto);
-  font-size: 1.08rem;
-  line-height: 1.2;
-}
-
-.item__preco {
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.item__qtd {
-  display: inline-flex;
-  align-items: center;
-  width: max-content;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px rgba(107, 74, 56, 0.3);
-}
-
-.item__qtd button {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-size: 1.15rem;
-  line-height: 1;
-  color: var(--moca);
-}
-
-.item__qtd button:hover {
-  background: rgba(183, 164, 142, 0.25);
-}
-
-.item__qtd output {
-  min-width: 1.6rem;
-  text-align: center;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.item__tirar {
-  justify-self: end;
-  min-height: 40px;
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--taupe);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.item__tirar:hover {
-  color: var(--cafe);
-}
-
-.sacola__pe {
-  flex: none;
-  display: grid;
-  gap: 0.8rem;
-  padding: 1.1rem 1.5rem calc(1.2rem + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(58, 38, 25, 0.12);
-  background: var(--marfim);
-}
-
-.sacola__pe[hidden] {
-  display: none;
-}
-
-.entrega {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.entrega legend {
-  width: 100%;
-  padding: 0;
-  margin-bottom: 0.55rem;
-}
-
-.entrega label {
-  position: relative;
-  flex: 1;
-}
-
-.entrega input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.entrega span {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 0 0.8rem;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px rgba(107, 74, 56, 0.3);
-  font-size: 0.84rem;
-  white-space: nowrap;
-  transition: background-color 0.25s, color 0.25s;
-}
-
-.entrega input:checked + span {
-  background: var(--cafe);
-  color: var(--marfim);
-  box-shadow: none;
-}
-
-.entrega input:focus-visible + span {
-  outline: 2px solid var(--ouro);
-  outline-offset: 3px;
-}
-
-.sacola__total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.sacola__total strong {
-  font-family: var(--serif-texto);
-  font-size: 1.7rem;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.sacola__nota {
-  font-size: 0.8rem;
-  color: var(--moca);
-}
-
-.sacola__nota[hidden] {
-  display: none;
-}
-
-.sacola__limpar {
-  justify-self: center;
-  min-height: 40px;
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--taupe);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 /* ===================== Detalhe ===================== */
@@ -994,28 +698,9 @@ html.no-fx .marcas__lista[aria-hidden="true"] {
   }
 }
 
-/* ===================== Aviso (toast) ===================== */
+/* ===================== Rodapé ===================== */
 
-.aviso {
-  position: fixed;
-  left: 50%;
-  bottom: calc(1.2rem + env(safe-area-inset-bottom));
-  z-index: 90;
-  max-width: calc(100% - 2rem);
-  padding: 0.8rem 1.2rem;
-  border-radius: 999px;
-  background: var(--cafe);
-  color: var(--marfim);
-  font-size: 0.88rem;
-  text-align: center;
-  box-shadow: var(--sombra);
-  opacity: 0;
-  transform: translate(-50%, 16px);
-  pointer-events: none;
-  transition: opacity 0.3s, transform 0.4s var(--ease);
-}
-
-.aviso.is-visivel {
-  opacity: 1;
-  transform: translate(-50%, 0);
+/* espaço para o botão do chat não cobrir a assinatura no fim da página */
+.shop .rodape {
+  padding-bottom: calc(5.6rem + env(safe-area-inset-bottom));
 }

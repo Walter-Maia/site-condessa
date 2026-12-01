@@ -5,7 +5,12 @@ html {
 }
 
 html.intro-active {
-  --subida: 2.62s;
+  --subida: 3.3s;
+}
+
+/* abertura pulada: o conteúdo entra já */
+html.intro-active.intro-pulada {
+  --subida: 0s;
 }
 
 html.intro-trava {
@@ -20,15 +25,21 @@ body.home {
 
 /* ===================== Abertura ===================== */
 /*
-  Roteiro (s)            início  duração
-  letras: traço          0.25+i×0.07  0.85
-  letras: preenchimento  0.95+i×0.07  0.50
-  fio                    1.35    0.55
-  BEAUTY                 1.60    0.60
-  fresta                 2.05    0.42
-  assinatura sai         2.45    0.35
-  portas abrem           2.50    0.78   → fim 3.28
-  trava de segurança JS  4.00 · failsafe só CSS 4.60
+  CONDESSA se escreve; "ONDESSA" e BEAUTY saem; o C vai até o lugar exato do selo
+  da escolha (home.js mede o selo, anima o C e grava --s-x, --s-y, --s-d para o disco
+  e a linha) e um anel dourado o envolve; a linha dourada cresce do selo e as portas se abrem.
+  Quando as portas terminam, a abertura sai e o selo de verdade já está no mesmo lugar.
+
+  Roteiro (s)              início              duração
+  letras sobem             0.20 + i×0.06       0.75
+  BEAUTY                   0.95                0.70
+  ONDESSA + BEAUTY saem    1.66 + (i−1)×0.04   0.45
+  C vai ao centro          2.00                0.85
+  disco + anel             2.45                0.70
+  sombra do selo           2.85                0.50
+  linha dourada            2.95                0.40
+  portas abrem (JS)        3.25                0.78   → fim 4.03
+  trava de segurança JS    5.20 · failsafe só CSS 5.80
 */
 
 .intro {
@@ -40,7 +51,7 @@ html.intro-active .intro {
   position: fixed;
   inset: 0;
   z-index: 100;
-  animation: intro-failsafe 0.5s 4.6s both;
+  animation: intro-failsafe 0.5s 5.8s both;
 }
 
 @keyframes intro-failsafe {
@@ -68,88 +79,196 @@ html.intro-active .intro {
   right: 0;
 }
 
+/* linha dourada: nasce atrás do selo e vira a divisa entre as portas */
 .intro__fresta {
   position: absolute;
-  left: 50%;
+  z-index: 1;
+  left: var(--s-x, 50%);
   top: 0;
   bottom: 0;
   width: 1px;
+  margin-left: -0.5px;
   background: var(--ouro);
   transform: scaleY(0);
+  transform-origin: 50% var(--s-y, 50%);
   opacity: 0.9;
 }
+
+/* ---------- Marca ---------- */
 
 .intro__marca {
   position: absolute;
   inset: 0;
+  z-index: 3;
   display: grid;
-  place-items: center;
-  transition: opacity 0.35s ease, transform 0.5s var(--ease);
-}
-
-.intro__svg {
-  width: min(80vw, 620px);
-  height: auto;
-  overflow: visible;
+  place-content: center;
+  justify-items: center;
+  gap: 0.2em;
+  pointer-events: none;
 }
 
 .intro__nome {
+  margin: 0;
   font-family: var(--serif);
-  font-size: 96px;
+  font-size: min(11.2vw, 104px);
   font-weight: 400;
-  letter-spacing: 16px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  margin-right: -0.16em;
+  color: var(--cafe);
+  white-space: nowrap;
+}
+
+.intro__c,
+.intro__l {
+  display: inline-block;
+}
+
+.intro__c {
+  /* a letra-espaçamento do C fica de fora da caixa: o centro medido é o do desenho */
+  margin-right: 0.16em;
+  letter-spacing: 0;
+  will-change: transform;
 }
 
 .intro__l {
-  --d: calc(0.25s + var(--i) * 0.07s);
-  fill: var(--cafe);
-  fill-opacity: 0;
-  stroke: var(--moca);
-  stroke-width: 1.4;
-  stroke-dasharray: 560;
-  stroke-dashoffset: 560;
+  opacity: 0;
 }
 
-.intro__fio {
-  stroke: var(--ouro);
-  stroke-width: 1.4;
+.intro__sub {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: min(2.7vw, 22px);
+  font-weight: 500;
+  letter-spacing: 1em;
+  margin-right: -1em;
+  color: var(--moca);
+  opacity: 0;
+}
+
+/* ---------- Selo que se forma ao redor do C ----------
+   Mesmo desenho do .selo da escolha: disco creme, anel dourado e sombra. */
+.intro__selo {
+  position: absolute;
+  z-index: 2;
+  left: var(--s-x, 50%);
+  top: var(--s-y, 50%);
+  width: var(--s-d, clamp(58px, 7vw, 84px));
+  height: var(--s-d, clamp(58px, 7vw, 84px));
+  border-radius: 50%;
+  background: var(--creme);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.7);
+}
+
+.intro__selo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 7px rgba(247, 241, 232, 0.22), 0 14px 40px -12px rgba(42, 28, 20, 0.6);
+  opacity: 0;
+}
+
+.intro__selo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.intro__selo circle {
+  fill: none;
+  stroke: var(--ouro-claro);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
 
-.intro__sub {
-  font-family: var(--sans);
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: 24px;
-  fill: var(--moca);
-  opacity: 0;
-}
-
-/* Traço nunca abaixo de 1 px de tela: o SVG encolhe em telas estreitas */
-@media (max-width: 640px) {
-  .intro__l,
-  .intro__fio {
-    stroke-width: 2.8;
-  }
-}
+/* ---------- Coreografia ---------- */
 
 .intro.is-playing .intro__l {
-  animation:
-    intro-traco 0.85s var(--d) cubic-bezier(0.6, 0, 0.2, 1) forwards,
-    intro-cor 0.5s calc(var(--d) + 0.7s) ease-out forwards;
+  animation: intro-letra 0.75s calc(0.2s + var(--i) * 0.06s) cubic-bezier(0.22, 0.8, 0.2, 1) forwards;
 }
 
-.intro.is-playing .intro__fio {
-  animation: intro-traco 0.55s 1.35s var(--ease) forwards;
+.intro.is-playing .intro__resto {
+  animation:
+    intro-letra 0.75s calc(0.2s + var(--i) * 0.06s) cubic-bezier(0.22, 0.8, 0.2, 1) forwards,
+    intro-letra-sai 0.45s calc(1.66s + (var(--i) - 1) * 0.04s) cubic-bezier(0.55, 0, 0.75, 0.3) forwards;
 }
 
 .intro.is-playing .intro__sub {
-  animation: intro-sub 0.6s 1.6s var(--ease) forwards;
+  animation:
+    intro-sub 0.7s 0.95s var(--ease) forwards,
+    intro-sub-sai 0.4s 1.75s ease-in forwards;
+}
+
+/* o C vai ao centro pelo home.js (Web Animations), medido na hora em que parte:
+   assim acompanha a tela de verdade mesmo se ela girar ou mudar de tamanho */
+
+.intro.is-playing .intro__selo {
+  animation: intro-selo 0.7s 2.45s var(--ease) forwards;
+}
+
+.intro.is-playing .intro__selo circle {
+  animation: intro-traco 0.7s 2.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+
+.intro.is-playing .intro__selo::after {
+  animation: intro-aparece 0.5s 2.85s ease forwards;
 }
 
 .intro.is-playing .intro__fresta {
-  animation: intro-fresta 0.42s 2.05s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+  animation: intro-fresta 0.4s 2.95s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+
+@keyframes intro-letra {
+  from {
+    opacity: 0;
+    transform: translateY(0.3em);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes intro-letra-sai {
+  to {
+    opacity: 0;
+    transform: translateX(-0.18em);
+    filter: blur(6px);
+  }
+}
+
+@keyframes intro-sub {
+  from {
+    opacity: 0;
+    letter-spacing: 1.4em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 1em;
+  }
+}
+
+@keyframes intro-sub-sai {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes intro-selo {
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 @keyframes intro-traco {
@@ -158,21 +277,9 @@ html.intro-active .intro {
   }
 }
 
-@keyframes intro-cor {
-  to {
-    fill-opacity: 1;
-    stroke-opacity: 0;
-  }
-}
-
-@keyframes intro-sub {
-  from {
-    opacity: 0;
-    letter-spacing: 34px;
-  }
+@keyframes intro-aparece {
   to {
     opacity: 1;
-    letter-spacing: 24px;
   }
 }
 
@@ -182,14 +289,15 @@ html.intro-active .intro {
   }
 }
 
-/* Saída natural: assinatura dissolve e as portas abrem */
-.intro.is-saindo {
-  pointer-events: none;
+/* o selo da escolha já nasce pronto: é o C da abertura que chega até ele */
+html.intro-active .selo {
+  animation: none;
 }
 
-.intro.is-saindo .intro__marca {
-  opacity: 0;
-  transform: scale(1.04);
+/* Saída natural: a linha some, as portas abrem e o selo fica (some junto com a
+   abertura, por cima do selo de verdade, no mesmo lugar) */
+.intro.is-saindo {
+  pointer-events: none;
 }
 
 .intro.is-saindo .intro__fresta {
@@ -203,6 +311,13 @@ html.intro-active .intro {
 
 .intro.is-saindo .intro__porta--b {
   transform: translateX(101%);
+}
+
+/* Pulada (toque, Esc, aba oculta antes do C chegar): some num fade curto */
+.intro.is-pulando {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
 }
 
 /* Em retrato a home empilha: as portas abrem para cima e para baixo */
@@ -227,11 +342,17 @@ html.intro-active .intro {
   .intro__fresta {
     left: 0;
     right: 0;
-    top: 50%;
+    top: var(--s-y, 50%);
     bottom: auto;
     width: auto;
     height: 1px;
+    margin: -0.5px 0 0;
     transform: scaleX(0);
+    transform-origin: var(--s-x, 50%) 50%;
+  }
+
+  .intro.is-playing .intro__fresta {
+    animation-name: intro-fresta-h;
   }
 
   .intro.is-saindo .intro__porta--a {
@@ -240,6 +361,12 @@ html.intro-active .intro {
 
   .intro.is-saindo .intro__porta--b {
     transform: translateY(101%);
+  }
+}
+
+@keyframes intro-fresta-h {
+  to {
+    transform: scaleX(1);
   }
 }
 
@@ -263,17 +390,32 @@ html.intro-active .intro {
   padding: clamp(1rem, 3.2vh, 2rem) var(--gut) 0;
 }
 
+/* a marca centralizada: maior e com o mesmo nome de transição do cabeçalho
+   das outras páginas, para deslizar até ele ao entrar no Studio ou no Shop */
+.home-topo .marca {
+  gap: 0.3em;
+  view-transition-name: marca;
+}
+
 .home-topo .marca__nome {
-  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-size: clamp(1.75rem, 1.15rem + 2.1vw, 2.75rem);
+  letter-spacing: 0.22em;
+  margin-right: -0.22em;
+}
+
+.home-topo .marca__sub {
+  font-size: clamp(0.62rem, 0.52rem + 0.32vw, 0.84rem);
+  letter-spacing: 0.56em;
+  margin-right: -0.56em;
 }
 
 .home-rodape {
   bottom: 0;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 1rem;
-  padding: 0 var(--gut) calc(clamp(0.8rem, 2.4vh, 1.4rem) + env(safe-area-inset-bottom));
+  padding: 0 var(--gut) calc(clamp(0.5rem, 1.8vh, 1.1rem) + env(safe-area-inset-bottom));
   font-size: 0.68rem;
   font-weight: 450;
   letter-spacing: 0.2em;
@@ -284,6 +426,28 @@ html.intro-active .intro {
   display: flex;
   gap: 1.4rem;
   pointer-events: auto;
+}
+
+.home-rodape .assinatura {
+  justify-self: end;
+  pointer-events: auto;
+}
+
+.home-rodape .assinatura a {
+  color: rgba(252, 250, 246, 0.72);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  padding: 0;
+}
+
+.home-rodape .assinatura a:hover {
+  color: var(--marfim);
+  text-decoration: none;
+}
+
+.home-rodape .assinatura img {
+  height: 17px;
+  filter: drop-shadow(0 1px 10px rgba(42, 28, 20, 0.45));
 }
 
 .home-rodape a {
@@ -338,6 +502,8 @@ html.intro-active .intro {
   position: absolute;
   inset: -3%;
   z-index: -2;
+  overflow: hidden;
+  transition: transform 0.9s var(--ease);
 }
 
 .porta__img img {
@@ -349,8 +515,29 @@ html.intro-active .intro {
   will-change: transform;
 }
 
+.porta__img picture {
+  width: 100%;
+  height: 100%;
+}
+
 .porta--shop .porta__img img {
   object-position: 50% 60%;
+}
+
+/* Studio: a fachada começa perto da porta em arco (o letreiro da foto fica acima
+   do quadro, longe da marca centralizada) e, ao entrar, recua até a fachada
+   inteira, que é exatamente o primeiro quadro do Studio. */
+.porta--studio .porta__img img {
+  transform-origin: 50% 66%;
+  transform: scale(1.2) translate3d(calc(var(--mx) * -14px), calc(var(--my) * -10px), 0);
+}
+
+/* em retrato a foto vertical sobra na altura: o recorte desce até a porta
+   (em tela cheia, ao entrar, essa folga some e o quadro volta ao centro) */
+@media (orientation: portrait) {
+  .porta--studio .porta__img img {
+    object-position: 50% 78%;
+  }
 }
 
 /* Em paisagem a foto tem o tamanho do palco inteiro e fica centrada na porta:
@@ -478,26 +665,33 @@ html.intro-active .intro {
 }
 
 /* Reação ao ponteiro (só onde existe hover de verdade) */
+/* .aguarda-ponteiro: depois da abertura, o hover só vale quando o mouse se mexe
+   (home.js). Com o cursor parado sobre uma porta, o selo sairia do centro, onde o C
+   da abertura acabou de pousar, e os dois apareceriam lado a lado. */
 @media (hover: hover) and (pointer: fine) {
-  .escolha:has(.porta--studio:hover),
+  .escolha:not(.aguarda-ponteiro):has(.porta--studio:hover),
   .escolha:has(.porta--studio:focus-visible) {
     --div: 60.8%;
   }
 
-  .escolha:has(.porta--shop:hover),
+  .escolha:not(.aguarda-ponteiro):has(.porta--shop:hover),
   .escolha:has(.porta--shop:focus-visible) {
     --div: 39.2%;
   }
 
-  .escolha:hover .porta:not(:hover) .porta__img img {
+  .escolha:not(.aguarda-ponteiro):not(.is-saindo):hover .porta:not(:hover) .porta__img img {
     filter: saturate(0.75) brightness(0.86);
   }
 
-  .porta:hover .porta__img img {
+  .escolha:not(.aguarda-ponteiro) .porta:hover .porta__img img {
     transform: scale(1.12) translate3d(calc(var(--mx) * -14px), calc(var(--my) * -10px), 0);
   }
 
-  .porta:hover .porta__cta::after {
+  .escolha:not(.aguarda-ponteiro) .porta--studio:hover .porta__img img {
+    transform: scale(1.26) translate3d(calc(var(--mx) * -14px), calc(var(--my) * -10px), 0);
+  }
+
+  .escolha:not(.aguarda-ponteiro) .porta:hover .porta__cta::after {
     transform: scaleX(1.8);
   }
 }
@@ -506,9 +700,15 @@ html.intro-active .intro {
   outline-offset: -6px;
 }
 
-/* Entrando: a porta escolhida ocupa tudo antes de navegar */
+/* Entrando: a porta escolhida ocupa a tela e a foto assenta no enquadramento
+   exato da abertura da página seguinte (mesma foto, 100% da janela, sem zoom).
+   A caixa da foto tem 106% da janela; scale(1/1.06) a deixa com 100%, só com
+   transform (sem recalcular layout a cada quadro). Depois, com View Transitions,
+   o navegador leva a foto até o lugar dela no destino; sem elas, o Studio abre
+   na mesma foto e o Shop passa por um véu creme. */
 .escolha.is-saindo .porta--studio {
-  transition-duration: 0.62s;
+  transition-duration: 0.66s;
+  transition-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
 }
 
 .escolha.is-saindo:has(.porta--studio.is-escolhida) {
@@ -522,11 +722,50 @@ html.intro-active .intro {
 .escolha.is-saindo .porta__txt,
 .escolha.is-saindo .selo {
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: opacity 0.28s;
+}
+
+.escolha.is-saindo .porta.is-escolhida .porta__img {
+  transform: scale(0.9434);
+  view-transition-name: cena;
+}
+
+.escolha.is-saindo .porta.is-escolhida .porta__img img {
+  transform: none;
+  filter: none;
+  transition: transform 0.9s var(--ease), filter 0.4s;
 }
 
 .escolha.is-saindo .porta.is-escolhida .porta__veu {
-  opacity: 0.35;
+  opacity: 0;
+}
+
+.escolha.is-saindo .porta:not(.is-escolhida) .porta__img img {
+  filter: saturate(0.6) brightness(0.7);
+}
+
+/* véu creme (só sem View Transitions, a caminho do Shop) */
+.escolha::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: var(--creme);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.escolha.is-veu::after {
+  opacity: 1;
+}
+
+/* o rodapé sai junto com os textos; a marca fica, para deslizar até o cabeçalho.
+   No Studio ela sai: a fachada inteira já tem o letreiro CONDESSA BEAUTY. */
+.escolha.is-saindo ~ .home-rodape,
+body:has(.porta--studio.is-escolhida) .home-topo {
+  opacity: 0;
+  transition: opacity 0.28s;
 }
 
 /* Retrato: empilha */
@@ -555,7 +794,7 @@ html.intro-active .intro {
   }
 
   .porta--shop .porta__txt {
-    padding-bottom: calc(clamp(3.4rem, 8vh, 4.6rem) + env(safe-area-inset-bottom));
+    padding-bottom: calc(clamp(5.4rem, 11vh, 6.4rem) + env(safe-area-inset-bottom));
   }
 
   .porta__titulo {
@@ -571,7 +810,21 @@ html.intro-active .intro {
   }
 
   .home-rodape {
-    justify-content: center;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0;
+  }
+
+  .home-rodape .assinatura {
+    justify-self: center;
+  }
+
+  .home-rodape .assinatura a {
+    min-height: 34px;
+  }
+
+  .home-rodape .assinatura img {
+    height: 15px;
   }
 }
 
@@ -587,6 +840,17 @@ html.intro-active .intro {
   }
 
   .porta__desc {
+    display: none;
+  }
+}
+
+/* Paisagem estreita: sem espaço para as três colunas do rodapé */
+@media (orientation: landscape) and (max-width: 760px) {
+  .home-rodape {
+    grid-template-columns: 1fr auto;
+  }
+
+  .home-rodape > span:first-child {
     display: none;
   }
 }
