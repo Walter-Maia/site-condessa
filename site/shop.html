@@ -11,8 +11,8 @@
   <script>(function(){var d=document.documentElement;addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt")});addEventListener("pageswap",function(){d.classList.remove("vem-da-home")});try{if(sessionStorage.getItem("condessa-vem-da-home")){sessionStorage.removeItem("condessa-vem-da-home");d.classList.add("vem-da-home")}}catch(e){}try{if(new URLSearchParams(location.search).get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx")}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/base.css?v=21">
-  <link rel="stylesheet" href="assets/css/shop.css?v=21">
+  <link rel="stylesheet" href="assets/css/base.css?v=30">
+  <link rel="stylesheet" href="assets/css/shop.css?v=23">
   <link rel="stylesheet" href="assets/css/chat.css?v=21">
 </head>
 <body class="shop">
@@ -69,28 +69,32 @@
         <p class="aviso-preco" id="aviso-preco" hidden>Valores e imagens ilustrativos. O preço final é confirmado no atendimento.</p>
       </div>
 
-      <div class="filtros" id="filtros">
-        <div class="filtros__chips" role="group" aria-label="Filtrar por categoria" id="chips"></div>
-        <div class="filtros__campos">
-          <label class="busca">
-            <span class="so-leitor">Buscar produto</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-            <input type="search" id="busca" placeholder="Buscar produto" autocomplete="off" enterkeyhint="search">
-          </label>
-          <label class="ordem">
-            <span class="so-leitor">Ordenar por</span>
-            <select id="ordem">
-              <option value="destaque">Destaques</option>
-              <option value="menor">Menor preço</option>
-              <option value="maior">Maior preço</option>
-              <option value="az">Nome A–Z</option>
-            </select>
-          </label>
-        </div>
+      <div class="filtros__campos">
+        <label class="busca">
+          <span class="so-leitor">Buscar produto</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input type="search" id="busca" placeholder="Buscar em toda a loja" autocomplete="off" enterkeyhint="search">
+        </label>
+        <label class="ordem">
+          <span class="so-leitor">Ordenar por</span>
+          <select id="ordem">
+            <option value="destaque">Destaques</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+            <option value="az">Nome A–Z</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Abas = pontos da loja (Olhos, Rosto...). Abaixo, os tópicos do ponto aberto.
+           Tudo vem do catálogo, que a gerente edita em gerente.html. -->
+      <div class="faixa-abas" id="filtros">
+        <div class="abas" role="tablist" aria-label="Seções da loja" id="abas"></div>
+        <div class="filtros__chips" role="group" aria-label="Tópicos desta seção" id="chips" hidden></div>
       </div>
 
       <p class="catalogo__resumo" id="resumo" aria-live="polite"></p>
-      <div class="grade" id="grade"></div>
+      <div class="prateleiras" id="grade" role="tabpanel" aria-label="Produtos"></div>
       <p class="catalogo__vazio" id="vazio" hidden>Nada por aqui com esse filtro. <button type="button" class="link-seta" id="limpar">Ver todos os produtos</button></p>
 
       <noscript>
@@ -154,6 +158,7 @@
           <li>Rua Belo Horizonte, 273, Centro, Ipatinga · MG</li>
           <li><a href="https://wa.me/5531975125527" target="_blank" rel="noopener">WhatsApp (31) 97512-5527</a></li>
           <li><a href="https://www.instagram.com/condessabshop/" target="_blank" rel="noopener">@condessabshop</a></li>
+          <li><a href="gerente.html">Área da gerente</a></li>
         </ul>
       </div>
       <div>
@@ -188,7 +193,8 @@
   </dialog>
 
   <script src="assets/js/transicao.js?v=21" defer></script>
-  <script src="assets/js/chat.js?v=21" defer></script>
-  <script src="assets/js/shop.js?v=21" defer></script>
+  <script src="assets/js/catalogo.js?v=23" defer></script>
+  <script src="assets/js/chat.js?v=23" defer></script>
+  <script src="assets/js/shop.js?v=23" defer></script>
 </body>
 </html>

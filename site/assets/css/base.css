@@ -771,3 +771,25 @@ html.no-fx *::after {
   transition-duration: 0.001ms !important;
   transition-delay: 0s !important;
 }
+
+/* ---------- Números em textos em maiúsculas ---------- */
+/* A Alegreya Sans usa algarismos "de texto" (o 3 e o 9 descem da linha), que
+   destoam ao lado de letras maiúsculas. Nesses rótulos, algarismos alinhados. */
+.botao,
+.link-seta,
+.sobre,
+.chip,
+.troca,
+.topo__nav,
+.produto__selo,
+.produto__cat,
+.grupo__titulo small,
+.g-campo > span,
+.g-etiqueta {
+  font-variant-numeric: lining-nums;
+}
+
+/* rótulo de botão que quebra em duas linhas continua centralizado */
+.botao {
+  text-align: center;
+}

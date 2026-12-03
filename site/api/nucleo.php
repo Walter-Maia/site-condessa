@@ -74,6 +74,27 @@ function catalogo(): array
         $json = file_get_contents(__DIR__ . '/../assets/data/agenda.json');
         $cat = json_decode($json, true);
         if (!is_array($cat)) throw new RuntimeException('agenda.json inválido');
+
+        // Regras da gerência (loja.json, gravado por api/loja.php): como cada procedimento
+        // pode ser marcado e o horário de avaliação. Sem o arquivo, tudo agenda online.
+        $loja = json_decode((string) @file_get_contents(pastaPrivada() . '/loja.json'), true);
+        $ag = is_array($loja) && is_array($loja['agenda'] ?? null) ? $loja['agenda'] : [];
+        $modos = is_array($ag['modos'] ?? null) ? $ag['modos'] : [];
+        foreach ($cat['servicos'] as $i => $s) {
+            if (isset($modos[$s['id']])) $cat['servicos'][$i]['modo'] = (string) $modos[$s['id']];
+        }
+        $av = is_array($ag['avaliacao'] ?? null) ? $ag['avaliacao'] : [];
+        if (!empty($av['trinksId']) && (float) ($av['preco'] ?? 0) > 0) {
+            $cat['servicos'][] = [
+                'id' => 'avaliacao',
+                'trinksId' => (int) $av['trinksId'],
+                'cat' => 'avaliacao',
+                'nome' => 'Avaliação',
+                'minutos' => max(10, (int) ($av['minutos'] ?? 30)),
+                'preco' => (float) $av['preco'],
+                'sinalIntegral' => true, // a avaliação é paga inteira no Pix
+            ];
+        }
     }
     return $cat;
 }
