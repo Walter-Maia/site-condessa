@@ -1,0 +1,4 @@
+# Os clipes trocam de endereço (?v=N) quando mudam, então podem ficar 30 dias no navegador.
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=2592000"
+</IfModule>

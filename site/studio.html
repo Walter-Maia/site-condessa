@@ -6,6 +6,8 @@
   <title>Studio Condessa Beauty — procedimentos e cursos em Ipatinga</title>
   <meta name="description" content="Entre no Studio Condessa Beauty: mega hair, realinhamento, corte e mechas, sobrancelhas, nanofios, full brows, lash lifting, lábios, face beauty, nails, cone chinês e cursos. Rua Jonas, 135, Ipatinga.">
   <meta name="theme-color" content="#f7f1e8">
+  <!-- também no base.css; aqui vale antes de o CSS chegar, senão a transição entre páginas às vezes não acontece -->
+  <style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
   <!-- Prévia: fora dos buscadores enquanto preços e textos não forem confirmados. Remova esta linha no lançamento. -->
   <meta name="robots" content="noindex, nofollow">
   <!-- Ícone, cartão de compartilhamento (WhatsApp, Instagram, Facebook) e dados para o Google.
@@ -158,8 +160,8 @@
   <script>(function(){var d=document.documentElement;addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt")});addEventListener("pageswap",function(){d.classList.remove("vem-da-home")});try{if(sessionStorage.getItem("condessa-vem-da-home")){sessionStorage.removeItem("condessa-vem-da-home");d.classList.add("vem-da-home")}}catch(e){}try{if(new URLSearchParams(location.search).get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx")}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/base.css?v=30">
-  <link rel="stylesheet" href="assets/css/studio.css?v=21">
+  <link rel="stylesheet" href="assets/css/base.css?v=31">
+  <link rel="stylesheet" href="assets/css/studio.css?v=24">
 </head>
 <body class="studio">
   <a class="pular" href="#salas">Pular para os procedimentos</a>
@@ -216,9 +218,9 @@
     <!-- ============ Entrada: role para atravessar a porta ============ -->
     <section class="entrada" id="entrada" aria-label="Entrada do Studio">
       <div class="entrada__palco">
-        <picture class="entrada__cam" data-foco-x="0.52" data-foco-y="0.42" data-foco-xv="0.5" data-foco-yv="0.42">
-          <source media="(orientation: portrait)" srcset="assets/img/studio-recepcao-v.webp" width="720" height="1280">
-          <img src="assets/img/studio-recepcao.webp" alt="Recepção do Studio Condessa Beauty: balcão de mármore, duas cadeiras e o letreiro CONDESSA BEAUTY na parede." width="1920" height="1280" fetchpriority="high">
+        <picture class="entrada__cam" data-foco-x="0.52" data-foco-y="0.42" data-foco-xv="0.5" data-foco-yv="0.36">
+          <source media="(orientation: portrait)" srcset="assets/img/studio-recepcao-v.webp?v=24" width="720" height="1280">
+          <img src="assets/img/studio-recepcao.webp?v=24" alt="Recepção do Studio Condessa Beauty: balcão de mármore, duas cadeiras e o letreiro CONDESSA BEAUTY na parede." width="1920" height="1280" fetchpriority="high">
         </picture>
         <div class="entrada__veu" aria-hidden="true"></div>
         <div class="entrada__sombra" aria-hidden="true"></div>
@@ -260,7 +262,11 @@
     <!-- ============ Sala 01 · Cabelo ============ -->
     <section class="sala" id="sala-cabelo" data-sala="Cabelo">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/studio-cabelo.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        <picture>
+          <source media="(max-width: 600px) and (orientation: portrait)" srcset="assets/img/studio-cabelo-v.webp?v=24" width="720" height="1280">
+          <img src="assets/img/studio-cabelo.webp?v=24" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        </picture>
+        <span class="sala__luz"></span>
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -273,7 +279,7 @@
         </header>
         <div class="cartoes">
           <article class="cartao" id="mega-hair" data-revelar>
-            <div class="cartao__img"><img src="assets/img/proc-megahair.webp" alt="Cabelo castanho longo e ondulado visto de costas." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-megahair.mp4?v=24"><img src="assets/img/proc-megahair.webp" alt="Cabelo castanho longo e ondulado visto de costas." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Mega Hair</h3>
               <p>Tudo começa na escolha dos fios. Depois vêm o movimento, a leveza e um acabamento tão natural que você esquece que está usando.</p>
@@ -281,7 +287,7 @@
             </div>
           </article>
           <article class="cartao" id="realinhamento" data-revelar style="--atraso:.08s">
-            <div class="cartao__img"><img src="assets/img/proc-realinhamento.webp" alt="Cabelo escuro longo, liso e brilhante sendo penteado." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-realinhamento.mp4?v=24"><img src="assets/img/proc-realinhamento.webp" alt="Cabelo escuro longo, liso e brilhante sendo penteado." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Realinhamento</h3>
               <p>Fios alinhados, com brilho e menos frizz no dia a dia. A indicação é feita em avaliação, de acordo com o histórico do seu cabelo.</p>
@@ -289,7 +295,7 @@
             </div>
           </article>
           <article class="cartao" id="corte-mechas" data-revelar style="--atraso:.16s">
-            <div class="cartao__img"><img src="assets/img/proc-corte-mechas.webp" alt="Corte em camadas com mechas mel sendo finalizado com tesoura e pente." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-corte-mechas.mp4?v=24"><img src="assets/img/proc-corte-mechas.webp" alt="Corte em camadas com mechas mel sendo finalizado com tesoura e pente." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Corte &amp; Mechas</h3>
               <p>O corte Tamires Condessa, em camadas, traz movimento, leveza e um caimento que valoriza o rosto. É o mais pedido da casa. As mechas iluminam sem pesar.</p>
@@ -303,7 +309,11 @@
     <!-- ============ Sala 02 · Olhar ============ -->
     <section class="sala" id="sala-olhar" data-sala="Olhar">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/studio-olhar.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        <picture>
+          <source media="(max-width: 600px) and (orientation: portrait)" srcset="assets/img/studio-olhar-v.webp?v=24" width="720" height="1280">
+          <img src="assets/img/studio-olhar.webp?v=24" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        </picture>
+        <span class="sala__luz"></span>
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -316,7 +326,7 @@
         </header>
         <div class="cartoes cartoes--quatro">
           <article class="cartao" id="sobrancelhas" data-revelar>
-            <div class="cartao__img"><img src="assets/img/proc-sobrancelhas.webp" alt="Close de um olho castanho com sobrancelha natural bem desenhada." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-sobrancelhas.mp4?v=24"><img src="assets/img/proc-sobrancelhas.webp" alt="Close de um olho castanho com sobrancelha natural bem desenhada." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Sobrancelhas</h3>
               <p>Design que organiza o desenho e valoriza o olhar, respeitando a estrutura natural da sua sobrancelha.</p>
@@ -324,7 +334,7 @@
             </div>
           </article>
           <article class="cartao" id="nanofios" data-revelar style="--atraso:.08s">
-            <div class="cartao__img"><img src="assets/img/proc-nanofios.webp" alt="Profissional desenhando fios finos em uma sobrancelha." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-nanofios.mp4?v=24"><img src="assets/img/proc-nanofios.webp" alt="Profissional desenhando fios finos em uma sobrancelha." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Nanofios</h3>
               <p>Nossa técnica exclusiva preenche fio a fio, com naturalidade e precisão, cobrindo falhas pontuais em harmonia com o rosto.</p>
@@ -332,7 +342,7 @@
             </div>
           </article>
           <article class="cartao" id="full-brows" data-revelar style="--atraso:.16s">
-            <div class="cartao__img"><img src="assets/img/proc-full-brows.webp" alt="Sobrancelhas cheias com os fios alinhados para cima." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-full-brows.mp4?v=24"><img src="assets/img/proc-full-brows.webp" alt="Sobrancelhas cheias com os fios alinhados para cima." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Full Brows</h3>
               <p>Fios alinhados, maleáveis e direcionados para preencher falhas e dar volume, sem perder a naturalidade.</p>
@@ -340,7 +350,7 @@
             </div>
           </article>
           <article class="cartao" id="lash-lifting" data-revelar style="--atraso:.24s">
-            <div class="cartao__img"><img src="assets/img/proc-lash-lifting.webp" alt="Cílios naturais curvados e levantados." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-lash-lifting.mp4?v=24"><img src="assets/img/proc-lash-lifting.webp" alt="Cílios naturais curvados e levantados." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Lash Lifting</h3>
               <p>Curvatura e levantamento dos seus próprios cílios, para um olhar aberto mesmo sem máscara.</p>
@@ -354,7 +364,11 @@
     <!-- ============ Sala 03 · Rosto & Lábios ============ -->
     <section class="sala" id="sala-rosto" data-sala="Rosto &amp; Lábios">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/studio-rosto.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        <picture>
+          <source media="(max-width: 600px) and (orientation: portrait)" srcset="assets/img/studio-rosto-v.webp?v=24" width="720" height="1280">
+          <img src="assets/img/studio-rosto.webp?v=24" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        </picture>
+        <span class="sala__luz"></span>
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -367,7 +381,7 @@
         </header>
         <div class="cartoes">
           <article class="cartao" id="labios" data-revelar>
-            <div class="cartao__img"><img src="assets/img/proc-labios.webp" alt="Close de lábios com cor natural e contorno suave." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-labios.mp4?v=24"><img src="assets/img/proc-labios.webp" alt="Close de lábios com cor natural e contorno suave." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Lábios</h3>
               <p>Cor e contorno realçados com acabamento natural. O tom é escolhido com você, na avaliação.</p>
@@ -375,7 +389,7 @@
             </div>
           </article>
           <article class="cartao" id="face-beauty" data-revelar style="--atraso:.08s">
-            <div class="cartao__img"><img src="assets/img/proc-face-beauty.webp" alt="Cliente de olhos fechados recebendo um cuidado facial." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-face-beauty.mp4?v=24"><img src="assets/img/proc-face-beauty.webp" alt="Cliente de olhos fechados recebendo um cuidado facial." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Face Beauty</h3>
               <p>Cuidados para o rosto em um momento só seu, com atenção ao que a sua pele pede.</p>
@@ -383,7 +397,7 @@
             </div>
           </article>
           <article class="cartao" id="producoes" data-revelar style="--atraso:.16s">
-            <div class="cartao__img"><img src="assets/img/proc-noivas.webp" alt="Noiva de costas, com ondas polidas no cabelo, diante de uma cortina clara." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-noivas.mp4?v=24"><img src="assets/img/proc-noivas.webp" alt="Noiva de costas, com ondas polidas no cabelo, diante de uma cortina clara." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Produções &amp; Noivas</h3>
               <p>Make e penteado para o seu evento. Para noivas, também fazemos a troca de penteado no local, depois da cerimônia.</p>
@@ -397,7 +411,11 @@
     <!-- ============ Sala 04 · Nails ============ -->
     <section class="sala" id="sala-nails" data-sala="Nails">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/studio-nails.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        <picture>
+          <source media="(max-width: 600px) and (orientation: portrait)" srcset="assets/img/studio-nails-v.webp?v=24" width="720" height="1280">
+          <img src="assets/img/studio-nails.webp?v=24" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        </picture>
+        <span class="sala__luz"></span>
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -410,7 +428,7 @@
         </header>
         <div class="cartoes cartoes--um">
           <article class="cartao cartao--largo" id="nails" data-revelar>
-            <div class="cartao__img"><img src="assets/img/proc-nails.webp" alt="Mãos com unhas amendoadas em tom nude leitoso." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-nails.mp4?v=24"><img src="assets/img/proc-nails.webp" alt="Mãos com unhas amendoadas em tom nude leitoso." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Nails (unhas)</h3>
               <p>Cuidado e acabamento caprichado, do formato à cor. Conte no agendamento o que você tem em mente e a gente reserva o tempo certo para você.</p>
@@ -424,7 +442,11 @@
     <!-- ============ Sala 05 · Bem-estar ============ -->
     <section class="sala" id="sala-bem-estar" data-sala="Bem-estar">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/studio-bemestar.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        <picture>
+          <source media="(max-width: 600px) and (orientation: portrait)" srcset="assets/img/studio-bemestar-v.webp?v=24" width="720" height="1280">
+          <img src="assets/img/studio-bemestar.webp?v=24" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        </picture>
+        <span class="sala__luz"></span>
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -437,7 +459,7 @@
         </header>
         <div class="cartoes cartoes--um">
           <article class="cartao cartao--largo" id="cone-chines" data-revelar>
-            <div class="cartao__img"><img src="assets/img/proc-cone-chines.webp" alt="Cones de cera natural sobre uma bandeja de madeira, com toalha e eucalipto." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-cone-chines.mp4?v=24"><img src="assets/img/proc-cone-chines.webp" alt="Cones de cera natural sobre uma bandeja de madeira, com toalha e eucalipto." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Cone Chinês</h3>
               <p>Um ritual de relaxamento feito com cones, em ambiente tranquilo e com acompanhamento do início ao fim. Fale com a gente para saber como funciona a sessão.</p>
@@ -451,7 +473,11 @@
     <!-- ============ Sala 06 · Cursos ============ -->
     <section class="sala sala--cursos" id="sala-cursos" data-sala="Cursos">
       <div class="sala__fundo" aria-hidden="true">
-        <img src="assets/img/studio-cursos.webp" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        <picture>
+          <source media="(max-width: 600px) and (orientation: portrait)" srcset="assets/img/studio-cursos-v.webp?v=24" width="720" height="1280">
+          <img src="assets/img/studio-cursos.webp?v=24" alt="" width="1920" height="1280" loading="lazy" decoding="async">
+        </picture>
+        <span class="sala__luz"></span>
         <span class="sala__veu"></span>
       </div>
       <div class="sala__conteudo">
@@ -464,7 +490,7 @@
         </header>
         <div class="cartoes cartoes--um">
           <article class="cartao cartao--largo" id="cursos" data-revelar>
-            <div class="cartao__img"><img src="assets/img/proc-curso.webp" alt="Aula prática de maquiagem: instrutora aplicando blush em uma modelo." width="720" height="900" loading="lazy" decoding="async"></div>
+            <div class="cartao__img" data-clipe="assets/video/proc-curso.mp4?v=24"><img src="assets/img/proc-curso.webp" alt="Aula prática de maquiagem: instrutora aplicando blush em uma modelo." width="720" height="900" loading="lazy" decoding="async"></div>
             <div class="cartao__txt">
               <h3 class="titulo">Curso profissional de maquiagem</h3>
               <p>Formação dentro do Studio, com a mão na massa desde o primeiro dia.</p>
@@ -553,6 +579,6 @@
   </footer>
 
   <script src="assets/js/transicao.js?v=21" defer></script>
-  <script src="assets/js/studio.js?v=21" defer></script>
+  <script src="assets/js/studio.js?v=24" defer></script>
 </body>
 </html>

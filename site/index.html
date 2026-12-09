@@ -6,6 +6,8 @@
   <title>Condessa Beauty — Studio &amp; Shop em Ipatinga</title>
   <meta name="description" content="Condessa Beauty: escolha entre o Studio (cabelo, sobrancelhas, lábios, nails e cursos) e o Shop (maquiagens, perfumes e acessórios), em Ipatinga.">
   <meta name="theme-color" content="#f7f1e8">
+  <!-- também no base.css; aqui vale antes de o CSS chegar, senão a transição entre páginas às vezes não acontece -->
+  <style>@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}</style>
   <!-- Prévia: fora dos buscadores enquanto preços e textos não forem confirmados. Remova esta linha no lançamento. -->
   <meta name="robots" content="noindex, nofollow">
   <!-- Ícone, cartão de compartilhamento (WhatsApp, Instagram, Facebook) e dados para o Google.
@@ -64,8 +66,8 @@
   <script>(function(){var d=document.documentElement;addEventListener("pagereveal",function(e){if(e.viewTransition)d.classList.add("vt")});try{var q=new URLSearchParams(location.search);if(q.get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx");if(q.get("intro")!=="1"&&(sessionStorage.getItem("condessa-intro")||location.hash||document.hidden))return;d.classList.add("intro-active","intro-trava")}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/base.css?v=30">
-  <link rel="stylesheet" href="assets/css/home.css?v=21">
+  <link rel="stylesheet" href="assets/css/base.css?v=31">
+  <link rel="stylesheet" href="assets/css/home.css?v=24">
   <!-- Chrome/Edge já buscam as duas páginas enquanto a pessoa escolhe: a passagem não espera a rede. -->
   <script type="speculationrules">{"prefetch":[{"source":"list","urls":["studio.html","shop.html"]}]}</script>
 </head>
@@ -97,8 +99,8 @@
     <a class="porta porta--studio" href="studio.html" data-porta>
       <!-- a mesma foto que abre o Studio (a recepção de verdade): ao entrar, a porta vira esse quadro sem corte -->
       <span class="porta__img"><picture>
-        <source media="(orientation: portrait)" srcset="assets/img/studio-recepcao-v.webp" width="720" height="1280">
-        <img src="assets/img/studio-recepcao.webp" alt="" width="1920" height="1280" fetchpriority="high">
+        <source media="(orientation: portrait)" srcset="assets/img/studio-recepcao-v.webp?v=24" width="720" height="1280">
+        <img src="assets/img/studio-recepcao.webp?v=24" alt="" width="1920" height="1280" fetchpriority="high">
       </picture></span>
       <span class="porta__veu"></span>
       <span class="porta__txt">
@@ -133,6 +135,6 @@
   </footer>
 
   <script src="assets/js/transicao.js?v=21" defer></script>
-  <script src="assets/js/home.js?v=23" defer></script>
+  <script src="assets/js/home.js?v=24" defer></script>
 </body>
 </html>

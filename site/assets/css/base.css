@@ -90,9 +90,10 @@ html.fx.intro-active body {
   animation: none;
 }
 
+/* 0.01 e não 0: igual aos olhos, mas o navegador registra a primeira pintura da página */
 @keyframes pagina-entra {
   from {
-    opacity: 0;
+    opacity: 0.01;
   }
 }
 

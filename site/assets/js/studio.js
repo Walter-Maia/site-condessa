@@ -6,7 +6,8 @@
      então rolar não força o navegador a recalcular layout;
    - só transform e opacity são escritos, direto no elemento animado e apenas
      quando o valor muda (nada de variáveis CSS em contêineres);
-   - as fotos de fundo são decodificadas antes de a sala chegar à tela. */
+   - as fotos de fundo são decodificadas antes de a sala chegar à tela;
+   - os clipes dos cartões só são baixados quando vão tocar. */
 (function () {
   'use strict';
 
@@ -98,9 +99,10 @@
       el: el,
       img: el.querySelector('.sala__fundo img'),
       veu: el.querySelector('.sala__veu'),
+      luz: el.querySelector('.sala__luz'),
       topo: 0, altura: 0,
       perto: false, pedida: false,
-      zoom: '', brilho: ''
+      zoom: '', brilho: '', penumbra: ''
     };
   });
 
@@ -229,6 +231,10 @@
       var zoom = 'scale(' + (1.1 - 0.07 * chegada - 0.03 * dentro).toFixed(4) + ')';
       if (zoom !== s.zoom) { s.zoom = zoom; s.img.style.transform = zoom; }
 
+      // a luz acende enquanto a sala sobe; com ela no lugar, a foto fica limpa
+      var penumbra = ((1 - suave(faixa(chegada, 0.2, 0.92))) * 0.42).toFixed(3);
+      if (penumbra !== s.penumbra) { s.penumbra = penumbra; s.luz.style.opacity = penumbra; }
+
       // brilho só na passagem: começa quando a próxima sala está para entrar
       // e cresce enquanto ela sobe; durante a sala o fundo fica nítido.
       var falta = fim - vh;                   // > 0: ainda há conteúdo desta sala abaixo da janela
@@ -270,6 +276,73 @@
       });
     }, { rootMargin: '-48% 0px -48% 0px' });
     salas.forEach(function (s) { obsMapa.observe(s.el); });
+  }
+
+  /* ---------- Fotos vivas nos cartões ----------
+     Mouse: toca ao passar por cima (ou ao focar o link pelo teclado). Os cartões largos,
+     que ficam sozinhos na tela, tocam também na rolagem.
+     Toque: toca o cartão que está no meio da tela.
+     Economia de dados, conexão 2G ou movimento reduzido: fica só a foto. */
+  var rede = navigator.connection;
+  var poupar = !!rede && (rede.saveData || /2g$/.test(rede.effectiveType || ''));
+  var molduras = todos('.cartao__img[data-clipe]');
+  if (comFx && !poupar && molduras.length && 'IntersectionObserver' in window) {
+    var temMouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+    var vivas = molduras.map(function (el) {
+      return { el: el, cartao: el.closest('.cartao'), video: null, mouse: false, foco: false, rolagem: false, ligada: false, espera: 0 };
+    });
+
+    var criarVideo = function (f) {
+      var v = document.createElement('video');
+      v.className = 'cartao__clipe';
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.setAttribute('muted', '');
+      v.setAttribute('playsinline', '');
+      v.setAttribute('aria-hidden', 'true');
+      v.tabIndex = -1;
+      v.disablePictureInPicture = true;
+      v.addEventListener('playing', function () { if (f.ligada) v.classList.add('is-tocando'); });
+      v.src = f.el.getAttribute('data-clipe');
+      f.video = v;
+      f.el.appendChild(v);
+    };
+
+    var atualizarViva = function (f) {
+      var ligar = f.mouse || f.foco || f.rolagem;
+      if (ligar === f.ligada) return;
+      f.ligada = ligar;
+      clearTimeout(f.espera);
+      if (ligar) {
+        // pequena espera: quem só passa depressa não baixa nada
+        f.espera = setTimeout(function () {
+          if (!f.video) criarVideo(f);
+          var p = f.video.play();
+          if (p && p.catch) p.catch(function () { /* reprodução bloqueada: fica a foto */ });
+        }, f.rolagem ? 220 : 90);
+      } else if (f.video) {
+        f.video.classList.remove('is-tocando');
+        // termina o fade antes de parar e volta ao quadro igual à foto
+        f.espera = setTimeout(function () { f.video.pause(); f.video.currentTime = 0; }, 520);
+      }
+    };
+
+    vivas.forEach(function (f) {
+      f.cartao.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') { f.mouse = true; atualizarViva(f); } });
+      f.cartao.addEventListener('pointerleave', function () { f.mouse = false; atualizarViva(f); });
+      f.cartao.addEventListener('focusin', function (ev) { f.foco = ev.target.matches(':focus-visible'); atualizarViva(f); });
+      f.cartao.addEventListener('focusout', function () { f.foco = false; atualizarViva(f); });
+    });
+
+    var obsVivas = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        var f = vivas[molduras.indexOf(e.target)];
+        f.rolagem = e.isIntersecting && (!temMouse.matches || f.cartao.classList.contains('cartao--largo'));
+        atualizarViva(f);
+      });
+    }, { rootMargin: '-46% 0px -46% 0px' });
+    molduras.forEach(function (el) { obsVivas.observe(el); });
   }
 
   // Botão flutuante de agendar (celular): aparece depois da entrada e some no Contato,

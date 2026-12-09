@@ -49,8 +49,17 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(180deg, rgba(42, 28, 20, 0) 38%, rgba(42, 28, 20, 0.82) 100%);
+  /* a recepção é clara: o lado do texto escurece mais, o letreiro continua limpo */
+  background:
+    radial-gradient(90% 95% at 0% 78%, rgba(42, 28, 20, 0.72) 0%, rgba(42, 28, 20, 0.42) 45%, rgba(42, 28, 20, 0) 78%),
+    linear-gradient(180deg, rgba(42, 28, 20, 0) 34%, rgba(42, 28, 20, 0.8) 100%);
   pointer-events: none;
+}
+
+@media (orientation: portrait) {
+  .entrada__veu {
+    background: linear-gradient(180deg, rgba(42, 28, 20, 0) 30%, rgba(42, 28, 20, 0.64) 58%, rgba(42, 28, 20, 0.86) 100%);
+  }
 }
 
 /* escurece o palco enquanto o site sobe por cima dele */
@@ -76,7 +85,7 @@
 }
 
 .entrada__txt .sobre {
-  color: var(--ouro-claro);
+  color: var(--creme);
 }
 
 .entrada__txt .titulo {
@@ -330,10 +339,22 @@ html.fx.vem-da-home .entrada__role {
   overflow: hidden;
 }
 
+.sala__fundo picture {
+  height: 100%;
+}
+
 .sala__fundo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* A sala chega na penumbra e a luz acende enquanto ela sobe (o JS escreve a opacidade). */
+.sala__luz {
+  position: absolute;
+  inset: 0;
+  background: var(--cafe);
+  opacity: 0;
 }
 
 /* Clareia o fundo só na passagem para a próxima sala (o JS liga no fim da seção);
@@ -393,6 +414,7 @@ html.fx .sala.is-perto .sala__fundo img {
   will-change: transform;
 }
 
+html.fx .sala.is-perto .sala__luz,
 html.fx .sala.is-perto .sala__veu {
   will-change: opacity;
 }
@@ -439,16 +461,37 @@ html.fx .sala__cab {
 }
 
 .cartao__img {
+  position: relative;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   background: var(--areia);
 }
 
-.cartao__img img {
+.cartao__img img,
+.cartao__clipe {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 1.3s var(--ease);
+  transition: transform 1.5s var(--ease);
+}
+
+/* Foto viva: o clipe começa e termina na própria foto, então só aparece por cima dela.
+   O <video> é criado pelo JS na hora de tocar; sem JS ou sem efeitos fica a foto. */
+.cartao__clipe {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 1.5s var(--ease);
+}
+
+.cartao__clipe.is-tocando {
+  opacity: 1;
+}
+
+/* Na rolagem, a foto assenta no quadro enquanto o cartão aparece */
+.revelar-armado .cartao:not(.is-visivel) .cartao__img img {
+  transform: scale(1.14);
 }
 
 .cartao__txt {
@@ -469,8 +512,9 @@ html.fx .sala__cab {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .cartao:hover .cartao__img img {
-    transform: scale(1.06);
+  .cartao:hover .cartao__img img,
+  .cartao:hover .cartao__clipe {
+    transform: scale(1.04);
   }
 }
 

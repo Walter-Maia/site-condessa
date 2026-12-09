@@ -541,6 +541,11 @@ html.intro-active .selo {
     height: 106%;
     margin-left: -53vw;
   }
+
+  /* afasta o letreiro da recepção da marca no topo; ao entrar, a foto volta ao centro */
+  .porta--studio .porta__img {
+    transform: translateX(-5.5vw);
+  }
 }
 
 .porta__veu {
@@ -575,7 +580,7 @@ html.intro-active .selo {
   font-weight: 500;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--ouro-claro);
+  color: var(--creme);
 }
 
 .porta__titulo {
