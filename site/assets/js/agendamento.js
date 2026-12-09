@@ -97,8 +97,42 @@
   var cacheHorarios = {};
 
   var servicoPorId = function (id) {
+    if (id === 'avaliacao') return C.avaliacao || null;
     for (var i = 0; i < C.servicos.length; i++) if (C.servicos[i].id === id) return C.servicos[i];
     return null;
+  };
+
+  /* Regras da gerência (página /gerente): cada procedimento pode ser marcado pela
+     agenda online (padrão), só pelo WhatsApp, só depois de uma avaliação, ou ficar
+     fora da agenda. A avaliação é um horário próprio, pago inteiro no Pix. */
+  var aplicarRegras = function (ag) {
+    ag = ag || { modos: {}, avaliacao: {} };
+    C.servicos.forEach(function (s) { s.modo = ag.modos[s.id] || 'online'; });
+    var av = ag.avaliacao || {};
+    C.avaliacao = av.preco > 0 ? {
+      id: 'avaliacao', cat: 'olhar', nome: 'Avaliação', minutos: av.minutos || 30, preco: av.preco,
+      img: 'assets/img/proc-sobrancelhas.webp', sinalIntegral: true, abate: av.abate !== false, trinksId: av.trinksId || 0
+    } : null;
+  };
+  // No modo real a avaliação só entra na agenda se tiver o serviço da Trinks cadastrado.
+  var avaliacaoAgendavel = function () {
+    return !!C.avaliacao && (api.modo === 'demo' || C.avaliacao.trinksId > 0);
+  };
+  var avaliacaoPara = function (s) {
+    var a = {};
+    for (var k in C.avaliacao) a[k] = C.avaliacao[k];
+    a.sub = 'para ' + nomeServico(s);
+    a.cat = s.cat;
+    a.img = s.img;
+    a.para = nomeServico(s);
+    a.aviso = 'A avaliação é paga inteira no Pix (' + moeda(a.preco) + ')' +
+      (a.abate ? ' e esse valor é abatido do procedimento quando você fizer.' : '.');
+    return a;
+  };
+  var sinalDoPacote = function (lista) {
+    var preco = 0;
+    lista.forEach(function (s) { preco += s.preco; });
+    return lista.length === 1 && lista[0].sinalIntegral ? preco : sinalDe(preco);
   };
   var categoria = function (id) {
     for (var i = 0; i < C.categorias.length; i++) if (C.categorias[i].id === id) return C.categorias[i];
@@ -303,7 +337,7 @@
           minutos: p.minutos,
           profissional: nomes.join(' e '),
           preco: p.preco,
-          sinal: sinalDe(p.preco),
+          sinal: sinalDoPacote(lista),
           telefone: soDigitos(dados.telefone),
           email: dados.email,
           expiraEm: Date.now() + C.regras.minutosParaPagar * 60000,
@@ -439,8 +473,9 @@
       botao.disabled = !est.hora;
       acaoBarra = function () { ir('dados'); };
     } else if (telaAtual === 'dados') {
-      titulo.textContent = 'Sinal ' + moedaCheia(sinalDe(p.preco));
-      sub.textContent = 'Total ' + moeda(p.preco) + ' · o resto no Studio';
+      var inteiro = sinalDoPacote(est.servicos) >= p.preco;
+      titulo.textContent = (inteiro ? 'Pix ' : 'Sinal ') + moedaCheia(sinalDoPacote(est.servicos));
+      sub.textContent = inteiro ? 'Valor pago inteiro agora' : 'Total ' + moeda(p.preco) + ' · o resto no Studio';
       botao.textContent = 'Ir para o Pix';
       botao.disabled = false;
       acaoBarra = enviarDados;
@@ -468,7 +503,7 @@
     C.categorias.slice(0, 4).forEach(function (c) {
       av.appendChild(h('img', { src: c.img, alt: '', width: 34, height: 34, loading: 'lazy' }));
     });
-    av.appendChild(h('span', { texto: '+' + Math.max(0, C.servicos.length - 4) }));
+    av.appendChild(h('span', { texto: '+' + Math.max(0, C.servicos.filter(function (s) { return s.modo !== 'oculto'; }).length - 4) }));
     $('#politica').textContent = C.regras.politica;
   };
 
@@ -507,22 +542,26 @@
   var desenharGrade = function () {
     var grade = $('#grade-servicos');
     grade.textContent = '';
-    C.servicos.filter(function (s) { return est.cat === 'todos' || s.cat === est.cat; }).forEach(function (s) {
+    C.servicos.filter(function (s) { return s.modo !== 'oculto' && (est.cat === 'todos' || s.cat === est.cat); }).forEach(function (s) {
+      var online = s.modo === 'online';
       var marca = h('span.ag-serv__marca', { 'aria-hidden': 'true' });
       marca.innerHTML = ICONE_MAIS; // ícone fixo, sem dados externos
       var cat = categoria(s.cat);
-      var b = h('button.ag-serv', {
+      var como = s.modo === 'avaliacao' ? 'Com avaliação' : 'Pelo WhatsApp';
+      var attrs = {
         type: 'button',
         'data-id': s.id,
-        'aria-pressed': posicaoNaLista(s.id) >= 0 ? 'true' : 'false',
-        'aria-label': nomeServico(s) + ', ' + duracao(s.minutos) + ', ' + moeda(s.preco),
-        onclick: function () { escolherServico(s); }
-      }, [
+        'aria-label': nomeServico(s) + ', ' + duracao(s.minutos) + ', ' + moeda(s.preco) + (online ? '' : ', ' + como.toLowerCase()),
+        onclick: function () { if (online) escolherServico(s); else abrirOrientacao(s); }
+      };
+      if (online) attrs['aria-pressed'] = posicaoNaLista(s.id) >= 0 ? 'true' : 'false';
+      else attrs['aria-haspopup'] = 'dialog';
+      var b = h('button.ag-serv' + (online ? '' : '.ag-serv--guiado'), attrs, [
         h('span.ag-serv__img', null, [
           h('img', { src: s.img, alt: '', width: 360, height: 450, loading: 'lazy', decoding: 'async' }),
           est.cat === 'todos' && cat ? h('span.ag-serv__tag', { texto: cat.nome }) : null,
           h('span.ag-serv__ordem', { 'aria-hidden': 'true' }),
-          marca
+          online ? marca : h('span.ag-serv__como', { texto: como })
         ]),
         h('span.ag-serv__nome', { texto: s.nome }),
         s.sub ? h('span.ag-serv__sub', { texto: s.sub }) : null,
@@ -535,7 +574,7 @@
 
   // marca os escolhidos e mostra a ordem (1º, 2º…) quando há mais de um
   var marcarEscolhidos = function () {
-    $$('#grade-servicos .ag-serv').forEach(function (b) {
+    $$('#grade-servicos .ag-serv[aria-pressed]').forEach(function (b) {
       var pos = posicaoNaLista(b.getAttribute('data-id'));
       b.setAttribute('aria-pressed', pos >= 0 ? 'true' : 'false');
       var ordem = $('.ag-serv__ordem', b);
@@ -559,6 +598,59 @@
     marcarEscolhidos();
     atualizarBarra();
   };
+
+  /* ---------- Procedimentos que não entram direto na agenda ---------- */
+
+  var linkZap = function (texto) {
+    return 'https://api.whatsapp.com/send?phone=' + C.estudio.whatsapp + '&text=' + encodeURIComponent(texto);
+  };
+
+  var abrirOrientacao = function (s) {
+    var d = $('#orientacao');
+    var nome = nomeServico(s);
+    var comAvaliacao = s.modo === 'avaliacao' && C.avaliacao;
+    var agendavel = comAvaliacao && avaliacaoAgendavel();
+    $('#ori-sobre').textContent = comAvaliacao ? 'Começa com uma avaliação' : 'Atendimento pelo WhatsApp';
+    $('#ori-titulo').textContent = nome;
+    $('#ori-img').src = s.img;
+    var txt = $('#ori-txt');
+    var acoes = $('#ori-acoes');
+    txt.textContent = '';
+    acoes.textContent = '';
+    if (comAvaliacao) {
+      txt.appendChild(h('p', { texto: 'Antes deste procedimento, a profissional avalia o seu caso de perto e indica o melhor caminho para você.' }));
+      txt.appendChild(h('p.ag-ori__valor', null, [
+        h('b', { texto: 'Avaliação · ' + moeda(C.avaliacao.preco) + ' · ' + duracao(C.avaliacao.minutos) }),
+        h('span', { texto: C.avaliacao.abate
+          ? 'Se você fizer o procedimento, o valor pago na avaliação é abatido do total.'
+          : 'O valor da avaliação é pago à parte do procedimento.' })
+      ]));
+      if (agendavel) {
+        acoes.appendChild(h('button.botao', { type: 'button', texto: 'Agendar avaliação', onclick: function () {
+          d.close();
+          est.servicos = [avaliacaoPara(s)];
+          est.hora = null;
+          est.prof = null;
+          ir('horario');
+        } }));
+      }
+      acoes.appendChild(h('a.botao' + (agendavel ? '.botao--linha' : ''), {
+        href: linkZap('Olá! Vim pelo site e quero ' + (agendavel ? 'saber mais sobre' : 'agendar uma avaliação para') + ': ' + nome + '.'),
+        target: '_blank', rel: 'noopener', texto: agendavel ? 'Falar no WhatsApp' : 'Agendar avaliação pelo WhatsApp'
+      }));
+    } else {
+      txt.appendChild(h('p', { texto: 'Este procedimento é combinado direto com a equipe: cada caso pede um tempo e um cuidado diferentes. Chame no WhatsApp e a gente encontra o melhor horário para você.' }));
+      acoes.appendChild(h('a.botao', { href: linkZap('Olá! Vim pelo site e quero agendar: ' + nome + '.'), target: '_blank', rel: 'noopener', texto: 'Chamar no WhatsApp' }));
+    }
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  };
+
+  (function () {
+    var d = $('#orientacao');
+    if (!d) return;
+    $('#ori-fechar').addEventListener('click', function () { d.close(); });
+    d.addEventListener('click', function (ev) { if (ev.target === d) d.close(); });
+  })();
 
   /* ---------- Passo 2 · Dia e horário ---------- */
 
@@ -865,7 +957,7 @@
       return item;
     });
     var p = pacote(est.servicos);
-    return { servicos: p.ids, itens: itens, data: est.data, hora: est.hora, minutos: p.minutos, preco: p.preco, sinal: sinalDe(p.preco) };
+    return { servicos: p.ids, itens: itens, data: est.data, hora: est.hora, minutos: p.minutos, preco: p.preco, sinal: sinalDoPacote(est.servicos) };
   };
 
   var itensDe = function (r) {
@@ -986,7 +1078,7 @@
       nome: f.nome.value.trim(),
       telefone: soDigitos(f.telefone.value),
       email: f.email.value.trim(),
-      obs: f.obs.value.trim(),
+      obs: ((est.servicos[0].para ? 'Avaliação para ' + est.servicos[0].para + '. ' : '') + f.obs.value.trim()).slice(0, 300),
       aceite: true
     };
     guardar('condessa-agenda-cliente', { nome: dados.nome, telefone: f.telefone.value, email: dados.email });
@@ -1242,7 +1334,12 @@
     var s = q.get('servico') ? servicoPorId(q.get('servico')) : null;
     var cat = q.get('categoria');
     history.replaceState({ tela: 'inicio' }, '', location.pathname + location.search);
-    if (s) {
+    if (s && s.modo === 'oculto') s = null;
+    if (s && s.modo !== 'online') {
+      est.cat = s.cat;
+      ir('servicos');
+      abrirOrientacao(s);
+    } else if (s) {
       est.servicos = [s];
       est.cat = s.cat;
       ir('servicos', { focar: false });
@@ -1258,10 +1355,12 @@
   Promise.all([
     // no-cache: revalida sempre, para preço ou regra alterados no catálogo valerem na hora
     fetch('assets/data/agenda.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }),
-    escolherModo()
+    escolherModo(),
+    window.CondessaCatalogo ? window.CondessaCatalogo.carregar() : null
   ]).then(function (res) {
     C = res[0];
     api = res[1];
+    aplicarRegras(res[2] && res[2].catalogo.agenda);
     // No servidor o endereço fica limpo (/condessa/agendamento, que o servidor já
     // atende). Aberto direto do arquivo (file://) o .html continua, senão não abriria.
     if (/^https?:$/.test(location.protocol) && /\/agendamento\.html$/.test(location.pathname)) {

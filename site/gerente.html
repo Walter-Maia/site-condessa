@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gerência · Condessa Beauty</title>
+  <meta name="theme-color" content="#f7f1e8">
+  <meta name="robots" content="noindex, nofollow">
+  <script>(function(){var d=document.documentElement;try{if(new URLSearchParams(location.search).get("fx")==="0"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("no-fx");return}d.classList.add("fx")}catch(e){}})();</script>
+  <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css?v=30">
+  <link rel="stylesheet" href="assets/css/shop.css?v=23">
+  <link rel="stylesheet" href="assets/css/gerente.css?v=28">
+</head>
+<body class="gerente">
+  <header class="topo topo--claro" id="topo">
+    <a class="marca" href="index.html" aria-label="Condessa Beauty — voltar ao início">
+      <span class="marca__nome">CONDESSA</span>
+      <span class="marca__sub">GERÊNCIA</span>
+    </a>
+    <div class="topo__acoes">
+      <span class="g-salvo" id="salvo" role="status" aria-live="polite"></span>
+      <a class="botao botao--linha g-topo-botao" href="shop.html">Ver a loja</a>
+      <button class="botao botao--linha g-topo-botao" type="button" id="sair" hidden>Sair</button>
+    </div>
+  </header>
+
+  <main class="g-miolo">
+    <p class="g-carregando" id="carregando">Abrindo a gerência…</p>
+
+    <!-- ============ Entrada (só quando o servidor tem senha configurada) ============ -->
+    <section class="g-entrada" id="entrada" hidden aria-labelledby="entrada-titulo">
+      <p class="sobre">Área restrita</p>
+      <h1 class="titulo" id="entrada-titulo">Entrar na <em>gerência.</em></h1>
+      <form class="g-form" id="form-entrada" novalidate>
+        <label class="g-campo">
+          <span>Senha</span>
+          <input type="password" id="senha" autocomplete="current-password" required>
+        </label>
+        <p class="g-erro" id="erro-entrada" role="alert" hidden></p>
+        <button class="botao botao--cheio" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <!-- ============ Painel ============ -->
+    <div id="painel" hidden>
+      <div class="g-cab">
+        <p class="sobre">Gerência</p>
+        <h1 class="titulo">Sua vitrine, <em>do seu jeito.</em></h1>
+        <p class="g-lead">Cadastre produtos, preços e estoque, organize a loja em pontos e tópicos e escolha como cada procedimento do Studio pode ser marcado.</p>
+      </div>
+
+      <div class="g-demo" id="aviso-demo" hidden>
+        <p><b>Modo demonstração.</b> O que você cadastrar aqui fica guardado só neste navegador. Quando a senha da gerente for configurada no servidor, as mudanças passam a valer para todas as clientes.</p>
+        <button type="button" class="link-seta" id="restaurar">Voltar ao catálogo de exemplo</button>
+      </div>
+
+      <div class="faixa-abas g-faixa">
+        <div class="abas" role="tablist" aria-label="Áreas da gerência" id="abas-gerente">
+          <button class="aba" type="button" role="tab" id="aba-pontos" data-aba="pontos" aria-controls="tela-pontos" aria-selected="true">Catálogo</button>
+          <button class="aba" type="button" role="tab" id="aba-agenda" data-aba="agenda" aria-controls="tela-agenda" aria-selected="false" tabindex="-1">Agenda</button>
+        </div>
+      </div>
+
+      <!-- ---------- Pontos e tópicos ---------- -->
+      <section id="tela-pontos" role="tabpanel" aria-labelledby="aba-pontos">
+        <p class="g-dica">Os <b>pontos</b> são as abas da loja (Olhos, Rosto, Perfumes…), os <b>tópicos</b> ficam dentro deles (Sombra, Lápis, Body splash…) e os produtos, embaixo de cada tópico. O número ao lado do produto é o <b>estoque</b>: com zero, ele aparece como esgotado na loja e não entra no pedido.</p>
+        <div class="g-barra">
+          <label class="busca">
+            <span class="so-leitor">Buscar produto</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input type="search" id="g-busca" placeholder="Buscar produto" autocomplete="off">
+          </label>
+          <button class="botao" type="button" id="novo-produto">Novo produto</button>
+        </div>
+        <form class="g-linha-nova" id="form-ponto">
+          <label class="g-campo">
+            <span>Novo ponto</span>
+            <input type="text" id="nome-ponto" maxlength="40" placeholder="Ex.: Cabelos" autocomplete="off">
+          </label>
+          <button class="botao botao--linha" type="submit">Criar ponto</button>
+        </form>
+        <div class="g-sobre-lista">
+          <p class="catalogo__resumo" id="g-resumo" aria-live="polite"></p>
+          <button type="button" class="link-seta" id="recolher-todos">Minimizar todos</button>
+        </div>
+        <p class="catalogo__vazio" id="g-vazio" hidden>Nenhum produto com esse nome.</p>
+        <div class="g-pontos" id="g-pontos"></div>
+      </section>
+
+      <!-- ---------- Agenda ---------- -->
+      <section id="tela-agenda" role="tabpanel" aria-labelledby="aba-agenda" hidden>
+        <p class="g-dica">Escolha como cada procedimento do Studio pode ser marcado: direto na <b>agenda online</b>, só pelo <b>WhatsApp</b>, ou <b>com avaliação antes</b> (a cliente agenda a avaliação e o valor pago pode ser abatido do procedimento).</p>
+
+        <form class="g-cartao g-avaliacao" id="form-avaliacao" novalidate>
+          <div>
+            <p class="sobre">Avaliação</p>
+            <h2 class="g-cartao__titulo">O horário de avaliação</h2>
+          </div>
+          <div class="g-grade-campos">
+            <label class="g-campo">
+              <span>Valor da avaliação</span>
+              <input type="text" id="av-preco" inputmode="decimal" placeholder="50,00" autocomplete="off">
+            </label>
+            <label class="g-campo">
+              <span>Duração (minutos)</span>
+              <input type="number" id="av-minutos" min="10" max="480" step="5" inputmode="numeric">
+            </label>
+            <label class="g-campo">
+              <span>ID do serviço na Trinks <small>(opcional)</small></span>
+              <input type="text" id="av-trinks" inputmode="numeric" placeholder="Ex.: 8398043" autocomplete="off">
+            </label>
+          </div>
+          <label class="g-marca">
+            <input type="checkbox" id="av-abate">
+            <span>Abater o valor da avaliação no procedimento, quando a cliente fizer</span>
+          </label>
+          <p class="g-fraco">O ID é o do serviço “Avaliação” cadastrado na Trinks. Sem ele, com a agenda real ligada, a avaliação é combinada pelo WhatsApp.</p>
+          <button class="botao" type="submit">Salvar avaliação</button>
+        </form>
+
+        <div class="g-servicos" id="g-servicos"></div>
+        <p class="catalogo__vazio" id="agenda-erro" hidden>Não foi possível carregar a lista de procedimentos. Ela só abre com o site publicado ou rodando em um servidor.</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============ Formulário de produto ============ -->
+  <dialog class="g-dialogo g-dialogo--largo" id="dlg-produto" aria-labelledby="dlg-produto-titulo">
+    <form class="g-form" id="form-produto" novalidate>
+      <div class="g-dialogo__cab">
+        <h2 class="titulo" id="dlg-produto-titulo">Novo produto</h2>
+        <button class="icone-btn" type="button" data-fechar aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="g-foto">
+        <img id="p-foto" alt="" width="120" height="120">
+        <div>
+          <label class="botao botao--linha g-foto__botao">
+            <input type="file" id="p-arquivo" accept="image/*" class="so-leitor">
+            Escolher foto
+          </label>
+          <button type="button" class="link-seta" id="p-tirar-foto" hidden>Tirar a foto</button>
+          <p class="g-fraco">Foto quadrada fica melhor. Sem foto, o produto aparece com a inicial do nome.</p>
+        </div>
+      </div>
+
+      <label class="g-campo">
+        <span>Nome do produto</span>
+        <input type="text" id="p-nome" maxlength="90" required autocomplete="off">
+      </label>
+
+      <div class="g-grade-campos">
+        <label class="g-campo">
+          <span>Ponto</span>
+          <select id="p-ponto" required></select>
+        </label>
+        <label class="g-campo">
+          <span>Tópico</span>
+          <select id="p-topico" required></select>
+        </label>
+        <label class="g-campo">
+          <span>Preço</span>
+          <input type="text" id="p-preco" inputmode="decimal" placeholder="49,90" required autocomplete="off">
+        </label>
+      </div>
+
+      <div class="g-grade-campos">
+        <label class="g-campo">
+          <span>Marca <small>(opcional)</small></span>
+          <input type="text" id="p-marca" maxlength="60" autocomplete="off">
+        </label>
+        <label class="g-campo">
+          <span>Selo na foto <small>(opcional)</small></span>
+          <input type="text" id="p-selo" maxlength="24" placeholder="Ex.: Novidade" autocomplete="off">
+        </label>
+        <label class="g-campo">
+          <span>Estoque <small>(unidades)</small></span>
+          <input type="text" id="p-estoque" inputmode="numeric" maxlength="4" placeholder="Sem controle" autocomplete="off">
+        </label>
+      </div>
+
+      <label class="g-campo">
+        <span>Descrição</span>
+        <textarea id="p-desc" rows="3" maxlength="600"></textarea>
+      </label>
+
+      <label class="g-campo">
+        <span>Destaques <small>(um por linha)</small></span>
+        <textarea id="p-destaques" rows="3" placeholder="Longa duração&#10;À prova d’água"></textarea>
+      </label>
+
+      <details class="g-mais">
+        <summary>Pergunta no chat (cor, tom, numeração…)</summary>
+        <p class="g-fraco">Se o produto tem variações, o chat pergunta à cliente antes de fechar o pedido.</p>
+        <div class="g-grade-campos">
+          <label class="g-campo">
+            <span>O que perguntar</span>
+            <input type="text" id="p-rotulo" maxlength="30" placeholder="Ex.: Tom" autocomplete="off">
+          </label>
+          <label class="g-campo g-campo--largo">
+            <span>Opções <small>(separadas por vírgula)</small></span>
+            <input type="text" id="p-opcoes" placeholder="Claro, Médio, Escuro, Quero ajuda" autocomplete="off">
+          </label>
+        </div>
+      </details>
+
+      <label class="g-marca">
+        <input type="checkbox" id="p-ativo" checked>
+        <span>Mostrar este produto na loja</span>
+      </label>
+
+      <p class="g-erro" id="erro-produto" role="alert" hidden></p>
+      <div class="g-dialogo__pe">
+        <button class="botao botao--linha" type="button" data-fechar>Cancelar</button>
+        <button class="botao" type="submit" id="p-salvar">Salvar produto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ Nome (novo tópico, renomear) ============ -->
+  <dialog class="g-dialogo" id="dlg-texto" aria-labelledby="dlg-texto-titulo">
+    <form class="g-form" id="form-texto" novalidate>
+      <h2 class="titulo" id="dlg-texto-titulo"></h2>
+      <label class="g-campo">
+        <span id="dlg-texto-rotulo"></span>
+        <input type="text" id="dlg-texto-campo" maxlength="50" autocomplete="off" required>
+      </label>
+      <div class="g-dialogo__pe">
+        <button class="botao botao--linha" type="button" data-fechar>Cancelar</button>
+        <button class="botao" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ Confirmação ============ -->
+  <dialog class="g-dialogo" id="dlg-confirma" aria-labelledby="dlg-confirma-titulo">
+    <div class="g-form">
+      <h2 class="titulo" id="dlg-confirma-titulo"></h2>
+      <p id="dlg-confirma-txt"></p>
+      <div class="g-dialogo__pe">
+        <button class="botao botao--linha" type="button" data-fechar>Cancelar</button>
+        <button class="botao g-perigo" type="button" id="dlg-confirma-sim">Excluir</button>
+      </div>
+    </div>
+  </dialog>
+
+  <p class="g-aviso" id="aviso" role="status" aria-live="polite" hidden></p>
+
+  <script src="assets/js/transicao.js?v=21" defer></script>
+  <script src="assets/js/catalogo.js?v=23" defer></script>
+  <script src="assets/js/gerente.js?v=27" defer></script>
+</body>
+</html>

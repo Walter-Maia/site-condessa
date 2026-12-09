@@ -26,6 +26,13 @@ return [
         'webhookSecret' => '',
     ],
 
+    // Senha da página /gerente (catálogo do Shop e regras da agenda). Pode ser a senha
+    // em texto ou o resultado de password_hash(). Vazia = a gerência fica em modo
+    // demonstração: o que for cadastrado vale só no navegador de quem cadastrou.
+    'gerente' => [
+        'senha' => '',
+    ],
+
     // Endereço público do site, sem barra no fim. Usado no aviso de pagamento do Mercado Pago.
     'urlPublica' => 'https://siteflux.com.br/condessa',
 

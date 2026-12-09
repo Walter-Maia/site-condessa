@@ -67,7 +67,13 @@ function listaDeServicos($entrada): array
     $ids = array_values(array_unique(array_filter(array_map(function ($v) { return trim((string) $v); }, $ids))));
     if (!$ids) throw new ErroPublico('Escolha um procedimento.', 'servico');
     if (count($ids) > 4) throw new ErroPublico('Escolha até 4 procedimentos por agendamento.', 'servico');
-    return array_map('servico', $ids);
+    if (count($ids) > 1 && in_array('avaliacao', $ids, true)) throw new ErroPublico('A avaliação é agendada sozinha.', 'servico');
+    $lista = array_map('servico', $ids);
+    // a gerente tirou o procedimento da agenda online (WhatsApp, avaliação antes ou oculto)
+    foreach ($lista as $s) {
+        if (!empty($s['modo'])) throw new ErroPublico('Esse procedimento não é marcado pela agenda online. Fale com a gente pelo WhatsApp.', 'servico');
+    }
+    return $lista;
 }
 
 function novoCodigo(): string
@@ -156,7 +162,7 @@ try {
                 'profissional_id' => $itens[0]['profissional_id'],
                 'profissional' => implode(' e ', array_unique(array_filter(array_column($itens, 'profissional')))),
                 'preco' => $total,
-                'sinal' => sinalDe($total),
+                'sinal' => count($lista) === 1 && !empty($lista[0]['sinalIntegral']) ? round($total, 2) : sinalDe($total),
                 'nome' => $nome,
                 'telefone' => $tel,
                 'email' => $email,

@@ -1,0 +1,961 @@
+/* Gerência: produtos, pontos e tópicos do Shop e regras da agenda do Studio.
+   Usa os tokens de base.css e as abas, chips, busca e seleção de shop.css. */
+
+body.gerente {
+  padding-top: var(--topo);
+}
+
+/* botões e links têm display próprio: sem isto o atributo hidden não esconderia */
+.gerente [hidden] {
+  display: none !important;
+}
+
+.g-miolo {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1.6rem, 4vw, 3.2rem) var(--gut) clamp(4rem, 8vw, 6rem);
+}
+
+.g-topo-botao {
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+  font-size: 0.7rem;
+}
+
+.g-salvo {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--moca);
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .g-salvo {
+    display: none;
+  }
+}
+
+.g-carregando {
+  padding: 4rem 0;
+  text-align: center;
+  color: var(--moca);
+}
+
+.g-fraco {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--moca);
+}
+
+/* ---------- Entrada ---------- */
+
+.g-entrada {
+  max-width: 420px;
+  margin: clamp(1rem, 6vw, 4rem) auto 0;
+  padding: clamp(1.5rem, 4vw, 2.4rem);
+  border-radius: calc(var(--raio) * 1.2);
+  background: var(--marfim);
+  box-shadow: var(--sombra);
+}
+
+.g-entrada .titulo {
+  margin: 0.8rem 0 1.4rem;
+  font-size: clamp(2rem, 1.6rem + 2vw, 2.8rem);
+}
+
+/* ---------- Cabeçalho do painel ---------- */
+
+.g-cab .titulo {
+  margin-top: 0.8rem;
+  font-size: clamp(2.2rem, 1.4rem + 3.6vw, 4rem);
+}
+
+.g-lead {
+  max-width: 40rem;
+  margin-top: 1rem;
+  color: var(--moca);
+}
+
+.g-demo {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 1.4rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(180, 147, 90, 0.14);
+  font-size: 0.92rem;
+  color: var(--cafe);
+}
+
+.g-demo b {
+  font-weight: 500;
+}
+
+.g-demo[hidden] {
+  display: none;
+}
+
+.g-faixa {
+  margin-top: 1.4rem;
+  padding-bottom: 0;
+}
+
+.g-dica {
+  max-width: 46rem;
+  margin-top: 1.4rem;
+  color: var(--moca);
+}
+
+.g-dica b {
+  font-weight: 500;
+  color: var(--tinta);
+}
+
+/* ---------- Campos ---------- */
+
+.g-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.g-campo {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.g-campo > span {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--moca);
+}
+
+.g-campo small {
+  font-size: 1em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.g-campo input,
+.g-campo select,
+.g-campo textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid rgba(107, 74, 56, 0.28);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 1rem; /* 16px: evita zoom automático no iOS */
+  color: var(--tinta);
+}
+
+.g-campo textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.g-campo select {
+  padding-right: 2.2rem;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%236b4a38' stroke-width='1.5'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 11px;
+}
+
+.g-campo input:focus-visible,
+.g-campo select:focus-visible,
+.g-campo textarea:focus-visible {
+  outline-offset: 1px;
+  border-color: var(--ouro);
+  border-radius: 12px;
+}
+
+.g-campo input::placeholder,
+.g-campo textarea::placeholder {
+  color: var(--taupe);
+}
+
+.g-grade-campos {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+
+@media (min-width: 620px) {
+  .g-campo--largo {
+    grid-column: span 2;
+  }
+}
+
+.g-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.g-marca input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--cafe);
+}
+
+.g-erro {
+  padding: 0.7rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(150, 45, 30, 0.1);
+  font-size: 0.92rem;
+  color: #7c2a1c;
+}
+
+.g-erro[hidden] {
+  display: none;
+}
+
+.g-perigo {
+  background: #7c2a1c;
+}
+
+.g-perigo:hover {
+  background: #96392a;
+}
+
+/* ---------- Produtos ---------- */
+
+.g-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.4rem;
+}
+
+.g-barra .busca {
+  flex: 1 1 220px;
+}
+
+.g-barra .ordem {
+  flex: 1 1 170px;
+}
+
+.g-barra .botao {
+  flex: 1 1 auto;
+}
+
+.g-lista {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.g-prod {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  gap: 0.2rem 0.9rem;
+  align-items: center;
+  padding: 0.7rem;
+  border-radius: var(--raio);
+  background: var(--marfim);
+  box-shadow: inset 0 0 0 1px rgba(58, 38, 25, 0.08);
+}
+
+.g-prod.is-oculto {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(58, 38, 25, 0.16);
+}
+
+.g-prod.is-oculto .g-prod__foto,
+.g-prod.is-oculto .g-prod__nome {
+  opacity: 0.55;
+}
+
+.g-prod__foto {
+  grid-row: span 2;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--areia);
+}
+
+.g-prod__nome {
+  font-family: var(--serif-texto);
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.g-prod__onde {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  font-size: 0.84rem;
+  color: var(--moca);
+}
+
+.g-etiqueta {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(180, 147, 90, 0.2);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cafe);
+}
+
+.g-etiqueta--oculto {
+  background: rgba(58, 38, 25, 0.1);
+}
+
+.g-prod__preco {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-prod__acoes {
+  grid-column: 3;
+  grid-row: 2;
+  display: flex;
+  gap: 0.1rem;
+  justify-self: end;
+}
+
+.g-acao {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--moca);
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.g-acao:hover {
+  background: rgba(183, 164, 142, 0.25);
+  color: var(--tinta);
+}
+
+.g-acao[disabled] {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.g-acao svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.g-acao--perigo:hover {
+  background: rgba(150, 45, 30, 0.12);
+  color: #7c2a1c;
+}
+
+@media (max-width: 520px) {
+  .g-prod {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+
+  .g-prod__foto {
+    width: 52px;
+    height: 52px;
+  }
+
+  .g-prod__preco {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
+
+  .g-prod__acoes {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: end;
+    margin-top: -2.4rem;
+  }
+}
+
+/* ---------- Pontos e tópicos ---------- */
+
+.g-linha-nova {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.g-linha-nova .g-campo {
+  flex: 1 1 220px;
+  max-width: 420px;
+}
+
+.g-pontos {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  align-items: start;
+  margin-top: 1.6rem;
+}
+
+.g-cartao {
+  display: grid;
+  gap: 0.9rem;
+  padding: clamp(1.1rem, 2.5vw, 1.5rem);
+  border-radius: var(--raio);
+  background: var(--marfim);
+  box-shadow: inset 0 0 0 1px rgba(58, 38, 25, 0.08);
+}
+
+.g-cartao__cab {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.g-cartao__titulo {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--serif-texto);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.g-topicos {
+  display: grid;
+}
+
+.g-topico {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: 46px;
+  border-top: 1px solid rgba(107, 74, 56, 0.14);
+}
+
+.g-topico__nome {
+  flex: 1;
+  min-width: 0;
+}
+
+.g-topico__nome small {
+  margin-left: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--moca);
+}
+
+.g-topico .g-acao {
+  width: 36px;
+  height: 36px;
+}
+
+.g-topicos__vazio {
+  padding: 0.7rem 0;
+  border-top: 1px solid rgba(107, 74, 56, 0.14);
+  font-size: 0.9rem;
+  color: var(--moca);
+}
+
+/* ---------- Agenda ---------- */
+
+.g-avaliacao {
+  margin-top: 1.4rem;
+  justify-items: start;
+}
+
+.g-avaliacao .g-grade-campos {
+  width: 100%;
+}
+
+.g-servicos {
+  display: grid;
+  gap: 1.8rem;
+  margin-top: 2rem;
+}
+
+.g-servicos h2 {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(107, 74, 56, 0.16);
+  font-family: var(--serif-texto);
+  font-size: 1.7rem;
+  font-weight: 400;
+}
+
+.g-serv {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid rgba(107, 74, 56, 0.1);
+}
+
+.g-serv__txt {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.g-serv__txt b {
+  display: block;
+  font-weight: 500;
+}
+
+.g-serv__txt span {
+  font-size: 0.86rem;
+  color: var(--moca);
+}
+
+.g-serv .ordem {
+  flex: 0 1 250px;
+}
+
+.g-serv select[data-modo="whatsapp"],
+.g-serv select[data-modo="avaliacao"] {
+  border-color: var(--ouro);
+  background-color: rgba(217, 196, 154, 0.28);
+}
+
+.g-serv select[data-modo="oculto"] {
+  color: var(--moca);
+  background-color: transparent;
+}
+
+/* ---------- Diálogos ---------- */
+
+.g-dialogo {
+  width: min(calc(100% - 1.6rem), 460px);
+  max-height: calc(100% - 1.6rem);
+  padding: clamp(1.2rem, 4vw, 1.9rem);
+  border: 0;
+  border-radius: calc(var(--raio) * 1.2);
+  background: var(--marfim);
+  color: var(--tinta);
+  overflow: auto;
+  box-shadow: 0 40px 100px -40px rgba(42, 28, 20, 0.8);
+}
+
+.g-dialogo--largo {
+  width: min(calc(100% - 1.6rem), 720px);
+}
+
+.g-dialogo::backdrop {
+  background: rgba(42, 28, 20, 0.55);
+}
+
+/* a entrada e a saída da ficha são animadas em gerente.js (a partir do botão clicado) */
+.g-dialogo[open]::backdrop {
+  animation: fundo-abre 0.35s ease;
+}
+
+.g-dialogo.is-saindo::backdrop {
+  opacity: 0;
+  transition: opacity 0.26s ease;
+}
+
+.g-dialogo .titulo {
+  font-size: clamp(1.7rem, 1.4rem + 1.4vw, 2.3rem);
+}
+
+.g-dialogo__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.g-dialogo__pe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.g-foto {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.g-foto img {
+  flex: none;
+  width: 104px;
+  height: 104px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--areia);
+}
+
+.g-foto > div {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: start;
+}
+
+.g-foto__botao {
+  min-height: 42px;
+  padding: 0.4rem 1.1rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.g-foto__botao:focus-within {
+  outline: 2px solid var(--ouro);
+  outline-offset: 3px;
+}
+
+.g-mais {
+  padding: 0.2rem 1rem;
+  border-radius: 12px;
+  background: var(--creme);
+}
+
+.g-mais summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.g-mais[open] {
+  padding-bottom: 1rem;
+}
+
+.g-mais .g-fraco {
+  margin-bottom: 0.8rem;
+}
+
+/* ---------- Aviso rápido ---------- */
+
+.g-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.2rem + env(safe-area-inset-bottom));
+  z-index: 300;
+  max-width: calc(100% - 2rem);
+  padding: 0.75rem 1.2rem;
+  border-radius: 999px;
+  background: var(--cafe);
+  color: var(--marfim);
+  font-size: 0.92rem;
+  box-shadow: var(--sombra);
+  transform: translateX(-50%);
+  animation: aviso-sobe 0.4s var(--ease);
+}
+
+.g-aviso[hidden] {
+  display: none;
+}
+
+.g-aviso.is-erro {
+  background: #7c2a1c;
+  border-radius: 16px;
+}
+
+@keyframes aviso-sobe {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+/* ---------- Produtos separados por ponto e tópico ---------- */
+
+.g-grupo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin-top: 1.3rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(107, 74, 56, 0.16);
+}
+
+.g-grupo:first-child {
+  margin-top: 0.4rem;
+}
+
+.g-grupo__ponto {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--moca);
+}
+
+.g-grupo__topico {
+  font-family: var(--serif-texto);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+/* Na aba Pontos e tópicos: os produtos de cada tópico, logo abaixo dele */
+.g-dentro {
+  padding: 0 0 0.7rem 0.9rem;
+  border-left: 2px solid var(--ouro-claro);
+  margin: 0 0 0.6rem 0.2rem;
+}
+
+.g-dentro__lista {
+  display: grid;
+}
+
+.g-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 52px;
+  padding: 0.25rem 0;
+}
+
+.g-mini img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: var(--areia);
+}
+
+.g-mini.is-oculto img,
+.g-mini.is-oculto b {
+  opacity: 0.55;
+}
+
+.g-mini__txt {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+
+.g-mini__txt b {
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.g-mini__txt span {
+  font-size: 0.84rem;
+  color: var(--moca);
+  font-variant-numeric: tabular-nums;
+}
+
+.g-mini__novo {
+  min-height: 40px;
+  font-size: 0.86rem;
+  color: var(--moca);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ouro-claro);
+}
+
+.g-mini__novo:hover {
+  color: var(--tinta);
+}
+
+.g-topico__nome {
+  font-weight: 500;
+}
+
+.g-topico__nome small {
+  font-weight: 400;
+}
+
+/* ---------- Minimizar um ponto ---------- */
+
+.g-recolher-todos {
+  margin-top: 1rem;
+}
+
+.g-pontos {
+  margin-top: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+}
+
+.g-cartao,
+.g-cartao__corpo,
+.g-cartao__miolo,
+.g-bloco {
+  min-width: 0;
+}
+
+.g-cartao[data-chave] {
+  gap: 0;
+}
+
+.g-recolher {
+  margin-left: -0.5rem;
+  color: var(--cafe);
+}
+
+.g-recolher svg {
+  transition: transform 0.45s var(--ease);
+}
+
+.is-fechado .g-recolher svg {
+  transform: rotate(-90deg);
+}
+
+/* minimizado, o cartão diz o que há dentro, numa linha abaixo do nome */
+.g-cartao__cab {
+  flex-wrap: wrap;
+}
+
+.g-cartao__resumo {
+  display: none;
+  order: 9;
+  flex-basis: 100%;
+  padding-left: 2.2rem;
+  font-size: 0.86rem;
+  color: var(--moca);
+  animation: pagina-entra 0.4s ease;
+}
+
+.is-fechado .g-cartao__resumo {
+  display: block;
+}
+
+.g-cartao__corpo {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.5s var(--ease);
+}
+
+.is-fechado .g-cartao__corpo {
+  grid-template-rows: 0fr;
+}
+
+.g-cartao__miolo {
+  display: grid;
+  gap: 0.9rem;
+  min-height: 0;
+  padding-top: 0.9rem;
+  overflow: hidden;
+  transition: opacity 0.35s, padding-top 0.5s var(--ease);
+}
+
+.is-fechado .g-cartao__miolo {
+  padding-top: 0;
+  opacity: 0;
+}
+
+/* tópico inteiro (linha + produtos) anda junto quando sobe ou desce */
+.g-bloco {
+  background: var(--marfim);
+}
+
+/* ---------- Catálogo em uma aba só: pontos, tópicos, produtos e estoque ---------- */
+
+.g-pontos {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.g-sobre-lista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+  margin-top: 1.2rem;
+}
+
+.g-sobre-lista .catalogo__resumo {
+  margin-top: 0;
+}
+
+.g-mini__acoes {
+  display: flex;
+  flex: none;
+}
+
+.g-mini.is-esgotado .g-mini__situacao {
+  color: #7c2a1c;
+}
+
+.g-estoque {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(107, 74, 56, 0.25);
+  background: #fff;
+}
+
+.g-estoque .g-acao {
+  width: 34px;
+  height: 38px;
+}
+
+.g-estoque input {
+  width: 2.9rem;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+}
+
+.g-estoque input::placeholder {
+  color: var(--taupe);
+}
+
+.is-esgotado .g-estoque {
+  box-shadow: inset 0 0 0 1px #7c2a1c;
+}
+
+.is-esgotado .g-estoque input {
+  color: #7c2a1c;
+}
+
+@media (max-width: 620px) {
+  .g-mini {
+    flex-wrap: wrap;
+    padding: 0.5rem 0;
+  }
+
+  .g-mini__txt {
+    flex-basis: calc(100% - 40px - 0.7rem);
+  }
+
+  .g-mini__txt b {
+    white-space: normal;
+  }
+
+  .g-estoque {
+    margin-left: calc(40px + 0.7rem);
+  }
+
+  .g-mini__acoes {
+    margin-left: auto;
+  }
+}
+
+.g-faixa {
+  background: var(--creme);
+}

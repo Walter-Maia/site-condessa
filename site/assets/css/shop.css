@@ -163,25 +163,87 @@ html.vt.vem-da-home .vitrine__img img {
   display: none;
 }
 
-.filtros {
+.filtros__campos {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: clamp(1.4rem, 3vw, 2.2rem);
+}
+
+/* Abas (pontos) e tópicos: ficam presos abaixo do cabeçalho enquanto a pessoa rola */
+.faixa-abas {
   position: sticky;
   top: var(--topo);
   z-index: 20;
-  display: grid;
-  gap: 0.7rem;
-  margin: clamp(1.4rem, 3vw, 2.2rem) calc(var(--gut) * -1) 0;
-  padding: 0.8rem var(--gut);
+  margin: 0.9rem calc(var(--gut) * -1) 0;
+  padding: 0.2rem var(--gut) 0.75rem;
   background: rgba(247, 241, 232, 0.98);
+}
+
+.abas {
+  display: flex;
+  gap: clamp(1.2rem, 2.6vw, 2.3rem);
+  margin: 0 calc(var(--gut) * -1);
+  padding: 0 var(--gut);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  box-shadow: inset 0 -1px 0 rgba(107, 74, 56, 0.2);
+}
+
+.abas::-webkit-scrollbar {
+  display: none;
+}
+
+.aba {
+  position: relative;
+  flex: none;
+  min-height: 52px;
+  padding: 0.3rem 0;
+  font-family: var(--serif-texto);
+  font-size: clamp(1.22rem, 1.1rem + 0.5vw, 1.5rem);
+  white-space: nowrap;
+  color: var(--moca);
+  transition: color 0.25s;
+}
+
+.aba::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--ouro);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease);
+}
+
+.aba:hover,
+.aba[aria-selected="true"] {
+  color: var(--tinta);
+}
+
+.aba[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+
+.aba:focus-visible {
+  outline-offset: -3px;
 }
 
 .filtros__chips {
   display: flex;
   gap: 0.45rem;
-  margin: 0 calc(var(--gut) * -1);
+  margin: 0.75rem calc(var(--gut) * -1) 0;
   padding: 2px var(--gut);
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+}
+
+.filtros__chips[hidden] {
+  display: none;
 }
 
 .filtros__chips::-webkit-scrollbar {
@@ -190,7 +252,7 @@ html.vt.vem-da-home .vitrine__img img {
 
 .chip {
   flex: none;
-  min-height: 42px;
+  min-height: 40px;
   padding: 0 1.05rem;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px rgba(107, 74, 56, 0.3);
@@ -210,11 +272,6 @@ html.vt.vem-da-home .vitrine__img img {
   background: var(--cafe);
   color: var(--marfim);
   box-shadow: none;
-}
-
-.filtros__campos {
-  display: flex;
-  gap: 0.5rem;
 }
 
 .busca {
@@ -273,19 +330,19 @@ html.vt.vem-da-home .vitrine__img img {
 }
 
 @media (min-width: 900px) {
-  .filtros {
-    grid-template-columns: 1fr auto;
-    align-items: center;
+  .filtros__campos {
+    width: min(100%, 560px);
+  }
+
+  .abas {
+    margin: 0;
+    padding: 0;
   }
 
   .filtros__chips {
-    margin: 0;
+    margin: 0.75rem 0 0;
     padding: 2px;
     flex-wrap: wrap;
-  }
-
-  .filtros__campos {
-    width: min(46vw, 470px);
   }
 }
 
@@ -311,6 +368,33 @@ html.vt.vem-da-home .vitrine__img img {
 
 .catalogo__vazio a {
   text-decoration: underline;
+}
+
+/* Dentro de um ponto, os produtos vêm separados por tópico */
+.grupo + .grupo {
+  margin-top: clamp(2rem, 4.5vw, 3.2rem);
+}
+
+.grupo__titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin-top: 1.4rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(107, 74, 56, 0.16);
+  font-family: var(--serif-texto);
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.grupo__titulo small {
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--moca);
 }
 
 .grade {
@@ -703,4 +787,29 @@ html.vt.vem-da-home .vitrine__img img {
 /* espaço para o botão do chat não cobrir a assinatura no fim da página */
 .shop .rodape {
   padding-bottom: calc(5.6rem + env(safe-area-inset-bottom));
+}
+
+/* ===================== Estoque ===================== */
+
+.produto.is-esgotado .produto__ver img {
+  opacity: 0.5;
+  filter: grayscale(0.6);
+}
+
+.produto.is-esgotado .produto__selo {
+  background: var(--cafe);
+  color: var(--marfim);
+}
+
+.produto__add:disabled,
+.botao:disabled {
+  background: var(--taupe);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.produto__ultimas {
+  font-size: 0.8rem;
+  color: var(--moca);
 }

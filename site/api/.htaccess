@@ -1,4 +1,4 @@
-# Só index.php responde pela web. Configuração, núcleo e dados ficam fechados.
+# Só index.php (agenda) e loja.php (gerência) respondem pela web. Configuração, núcleo e dados ficam fechados.
 Options -Indexes
 
 <FilesMatch "^(config|config\.exemplo|nucleo)\.php$">

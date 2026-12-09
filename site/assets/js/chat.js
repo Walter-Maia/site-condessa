@@ -65,7 +65,7 @@
       var d = new Date(t || Date.now());
       return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
     };
-    var miniatura = function (p) { return 'assets/img/' + p.img.replace(/\.webp$/, '-480.webp'); };
+    var miniatura = function (p) { return cfg.foto ? cfg.foto(p, true) : 'assets/img/' + p.img.replace(/\.webp$/, '-480.webp'); };
     var plural = function (n, um, varios) { return n + ' ' + (n === 1 ? um : varios); };
     // *negrito* (como no WhatsApp) sem innerHTML: o texto da cliente nunca vira HTML
     var escreverTexto = function (alvo, texto) {
@@ -81,10 +81,15 @@
 
     /* ---------- Sacola ---------- */
     var sacola = {};
+    // quantas unidades de um produto cabem no pedido (estoque cadastrado pela gerente)
+    var limite = function (id) {
+      var e = porId[id] && porId[id].estoque;
+      return typeof e === 'number' ? Math.min(e, 99) : 99;
+    };
     var salva = ler(CHAVE_SACOLA) || {};
     Object.keys(salva).forEach(function (id) {
       var q = parseInt(salva[id], 10);
-      if (porId[id] && q > 0) sacola[id] = Math.min(q, 99);
+      if (porId[id] && q > 0 && limite(id) > 0) sacola[id] = Math.min(q, limite(id));
     });
     var salvarSacola = function () { gravar(CHAVE_SACOLA, sacola); };
     var idsSacola = function () { return Object.keys(sacola); };
@@ -936,6 +941,13 @@
     var adicionar = function (id, origem) {
       var p = porId[id];
       if (!p) return;
+      if ((sacola[id] || 0) >= limite(id)) {
+        // estoque no limite: avisa na conversa em vez de somar
+        abrir();
+        falar([txt(limite(id) === 0 ? 'O produto *' + p.nome + '* está esgotado no momento. Quer ver outra opção?' :
+          'Temos só ' + limite(id) + (limite(id) === 1 ? ' unidade' : ' unidades') + ' de *' + p.nome + '* no momento, e já ' + (limite(id) === 1 ? 'está' : 'estão') + ' no seu pedido.')], opcoesLivres());
+        return;
+      }
       sacola[id] = Math.min((sacola[id] || 0) + 1, 99);
       salvarSacola();
       desenharSacola();
@@ -1033,7 +1045,7 @@
       var id = b.getAttribute('data-mais') || b.getAttribute('data-menos');
       if (!id || !sacola[id]) return;
       var q = sacola[id] + (b.hasAttribute('data-mais') ? 1 : -1);
-      if (q <= 0) { delete sacola[id]; delete est.notas[id]; } else { sacola[id] = Math.min(q, 99); }
+      if (q <= 0) { delete sacola[id]; delete est.notas[id]; } else { sacola[id] = Math.min(q, limite(id)); }
       salvarSacola();
       desenharSacola();
       if (idsSacola().length) abrirPainelSacola(true);
