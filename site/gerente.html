@@ -11,7 +11,7 @@
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/base.css?v=31">
   <link rel="stylesheet" href="assets/css/shop.css?v=23">
-  <link rel="stylesheet" href="assets/css/gerente.css?v=28">
+  <link rel="stylesheet" href="assets/css/gerente.css?v=29">
 </head>
 <body class="gerente">
   <header class="topo topo--claro" id="topo">
@@ -48,7 +48,7 @@
       <div class="g-cab">
         <p class="sobre">Gerência</p>
         <h1 class="titulo">Sua vitrine, <em>do seu jeito.</em></h1>
-        <p class="g-lead">Cadastre produtos, preços e estoque, organize a loja em pontos e tópicos e escolha como cada procedimento do Studio pode ser marcado.</p>
+        <p class="g-lead">Cadastre produtos, preços e estoque, organize a loja em pontos e tópicos e cuide dos procedimentos do Studio: preço, foto, descrição e como cada um é marcado.</p>
       </div>
 
       <div class="g-demo" id="aviso-demo" hidden>
@@ -59,7 +59,7 @@
       <div class="faixa-abas g-faixa">
         <div class="abas" role="tablist" aria-label="Áreas da gerência" id="abas-gerente">
           <button class="aba" type="button" role="tab" id="aba-pontos" data-aba="pontos" aria-controls="tela-pontos" aria-selected="true">Catálogo</button>
-          <button class="aba" type="button" role="tab" id="aba-agenda" data-aba="agenda" aria-controls="tela-agenda" aria-selected="false" tabindex="-1">Agenda</button>
+          <button class="aba" type="button" role="tab" id="aba-agenda" data-aba="agenda" aria-controls="tela-agenda" aria-selected="false" tabindex="-1">Studio</button>
         </div>
       </div>
 
@@ -91,7 +91,7 @@
 
       <!-- ---------- Agenda ---------- -->
       <section id="tela-agenda" role="tabpanel" aria-labelledby="aba-agenda" hidden>
-        <p class="g-dica">Escolha como cada procedimento do Studio pode ser marcado: direto na <b>agenda online</b>, só pelo <b>WhatsApp</b>, ou <b>com avaliação antes</b> (a cliente agenda a avaliação e o valor pago pode ser abatido do procedimento).</p>
+        <p class="g-dica">Aqui ficam os procedimentos que aparecem na <b>agenda</b> e na página do <b>Studio</b>. No lápis você muda nome, preço, duração, foto e descrição; no seletor, como cada um é marcado: direto na <b>agenda online</b>, só pelo <b>WhatsApp</b>, <b>com avaliação antes</b> (a cliente agenda a avaliação e o valor pago pode ser abatido) ou <b>fora do site</b>. Os marcados como <b>preço de exemplo</b> estão com um valor provisório, para você conferir.</p>
 
         <form class="g-cartao g-avaliacao" id="form-avaliacao" novalidate>
           <div>
@@ -120,6 +120,7 @@
           <button class="botao" type="submit">Salvar avaliação</button>
         </form>
 
+        <p class="catalogo__resumo g-studio-resumo" id="studio-resumo" aria-live="polite"></p>
         <div class="g-servicos" id="g-servicos"></div>
         <p class="catalogo__vazio" id="agenda-erro" hidden>Não foi possível carregar a lista de procedimentos. Ela só abre com o site publicado ou rodando em um servidor.</p>
       </section>
@@ -208,6 +209,13 @@
         </div>
       </details>
 
+      <details class="g-mais" id="p-var-caixa">
+        <summary>Cores e tons (amostras na loja)</summary>
+        <p class="g-fraco">Cada cor vira uma bolinha na página do produto, e a cliente escolhe antes de pôr no pedido. A foto é opcional: quando ela escolhe a cor, essa foto aparece no lugar da principal. Com cores cadastradas, o chat pergunta entre elas; “O que perguntar”, acima, vira o nome da escolha (Cor, Tom…).</p>
+        <ul class="g-vars" id="p-vars"></ul>
+        <button type="button" class="link-seta" id="p-var-nova">Adicionar cor</button>
+      </details>
+
       <label class="g-marca">
         <input type="checkbox" id="p-ativo" checked>
         <span>Mostrar este produto na loja</span>
@@ -217,6 +225,83 @@
       <div class="g-dialogo__pe">
         <button class="botao botao--linha" type="button" data-fechar>Cancelar</button>
         <button class="botao" type="submit" id="p-salvar">Salvar produto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ Procedimento do Studio ============ -->
+  <dialog class="g-dialogo g-dialogo--largo" id="dlg-servico" aria-labelledby="dlg-servico-titulo">
+    <form class="g-form" id="form-servico" novalidate>
+      <div class="g-dialogo__cab">
+        <h2 class="titulo" id="dlg-servico-titulo">Editar procedimento</h2>
+        <button class="icone-btn" type="button" data-fechar aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="g-foto g-foto--retrato">
+        <img id="s-foto" alt="" width="96" height="120">
+        <div>
+          <label class="botao botao--linha g-foto__botao">
+            <input type="file" id="s-arquivo" accept="image/*" class="so-leitor">
+            Trocar foto
+          </label>
+          <button type="button" class="link-seta" id="s-foto-original" hidden>Voltar à foto original</button>
+          <p class="g-fraco">Foto em pé fica melhor. Ela aparece na agenda e na página do Studio.</p>
+        </div>
+      </div>
+
+      <div class="g-grade-campos">
+        <label class="g-campo g-campo--largo">
+          <span>Nome</span>
+          <input type="text" id="s-nome" maxlength="60" required autocomplete="off">
+        </label>
+        <label class="g-campo">
+          <span>Complemento <small>(opcional)</small></span>
+          <input type="text" id="s-sub" maxlength="60" placeholder="Ex.: 1 sessão" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="g-grade-campos">
+        <label class="g-campo" id="s-cat-campo">
+          <span>Tópico</span>
+          <select id="s-cat"></select>
+        </label>
+        <label class="g-campo">
+          <span>Preço</span>
+          <input type="text" id="s-preco" inputmode="decimal" placeholder="150,00" autocomplete="off">
+        </label>
+        <label class="g-campo">
+          <span>Duração (minutos)</span>
+          <input type="number" id="s-minutos" min="10" max="600" step="5" inputmode="numeric">
+        </label>
+      </div>
+
+      <label class="g-marca">
+        <input type="checkbox" id="s-apartir">
+        <span>Mostrar o preço como “a partir de”</span>
+      </label>
+      <label class="g-marca">
+        <input type="checkbox" id="s-sempreco">
+        <span>Não mostrar o preço no site (o valor é combinado no atendimento)</span>
+      </label>
+
+      <label class="g-campo">
+        <span>Descrição</span>
+        <textarea id="s-desc" rows="3" maxlength="500"></textarea>
+      </label>
+
+      <label class="g-campo">
+        <span>ID do serviço na Trinks <small>(opcional)</small></span>
+        <input type="text" id="s-trinks" inputmode="numeric" placeholder="Ex.: 8398043" autocomplete="off">
+      </label>
+      <p class="g-fraco">Sem o ID, com a agenda real ligada, este procedimento é marcado pelo WhatsApp.</p>
+
+      <p class="g-erro" id="erro-servico" role="alert" hidden></p>
+      <div class="g-dialogo__pe">
+        <button class="botao botao--linha g-desfazer" type="button" id="s-desfazer" hidden>Excluir</button>
+        <button class="botao botao--linha" type="button" data-fechar>Cancelar</button>
+        <button class="botao" type="submit" id="s-salvar">Salvar</button>
       </div>
     </form>
   </dialog>
@@ -251,7 +336,7 @@
   <p class="g-aviso" id="aviso" role="status" aria-live="polite" hidden></p>
 
   <script src="assets/js/transicao.js?v=21" defer></script>
-  <script src="assets/js/catalogo.js?v=23" defer></script>
-  <script src="assets/js/gerente.js?v=27" defer></script>
+  <script src="assets/js/catalogo.js?v=25" defer></script>
+  <script src="assets/js/gerente.js?v=28" defer></script>
 </body>
 </html>

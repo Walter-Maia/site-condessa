@@ -70,8 +70,9 @@ function listaDeServicos($entrada): array
     if (count($ids) > 1 && in_array('avaliacao', $ids, true)) throw new ErroPublico('A avaliação é agendada sozinha.', 'servico');
     $lista = array_map('servico', $ids);
     // a gerente tirou o procedimento da agenda online (WhatsApp, avaliação antes ou oculto)
+    // ou ele ainda não tem o serviço cadastrado na Trinks
     foreach ($lista as $s) {
-        if (!empty($s['modo'])) throw new ErroPublico('Esse procedimento não é marcado pela agenda online. Fale com a gente pelo WhatsApp.', 'servico');
+        if (!empty($s['modo']) || empty($s['trinksId'])) throw new ErroPublico('Esse procedimento não é marcado pela agenda online. Fale com a gente pelo WhatsApp.', 'servico');
     }
     return $lista;
 }

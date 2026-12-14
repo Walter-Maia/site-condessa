@@ -875,6 +875,12 @@ html.cw-trava body {
   color: rgba(252, 250, 246, 0.82);
 }
 
+.cw-produto .cw-produto__nota {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--ouro-claro);
+}
+
 .cw-bolha--produto .cw-hora {
   grid-column: 2;
 }

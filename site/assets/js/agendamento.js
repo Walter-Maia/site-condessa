@@ -103,11 +103,15 @@
   };
 
   /* Regras da gerência (página /gerente): cada procedimento pode ser marcado pela
-     agenda online (padrão), só pelo WhatsApp, só depois de uma avaliação, ou ficar
-     fora da agenda. A avaliação é um horário próprio, pago inteiro no Pix. */
+     agenda online, só pelo WhatsApp, só depois de uma avaliação, ou ficar fora da
+     agenda; ela também muda nome, preço, duração e foto e cria procedimentos novos.
+     A avaliação é um horário próprio, pago inteiro no Pix. */
   var aplicarRegras = function (ag) {
-    ag = ag || { modos: {}, avaliacao: {} };
-    C.servicos.forEach(function (s) { s.modo = ag.modos[s.id] || 'online'; });
+    ag = ag || { modos: {}, avaliacao: {}, servicos: {} };
+    if (window.CondessaCatalogo) C.servicos = window.CondessaCatalogo.studio(C, ag);
+    else C.servicos.forEach(function (s) { s.modo = s.modo || 'online'; });
+    // Com a agenda real, só entra online o que tem o serviço cadastrado na Trinks.
+    if (api.modo === 'real') C.servicos.forEach(function (s) { if (s.modo === 'online' && !s.trinksId) s.modo = 'whatsapp'; });
     var av = ag.avaliacao || {};
     C.avaliacao = av.preco > 0 ? {
       id: 'avaliacao', cat: 'olhar', nome: 'Avaliação', minutos: av.minutos || 30, preco: av.preco,
@@ -144,6 +148,18 @@
     return Math.min(preco, v);
   };
   var nomeServico = function (s) { return s.nome + (s.sub ? ' · ' + s.sub : ''); };
+
+  // O que aparece como valor no cartão: cursos e alguns pacotes não mostram preço;
+  // quem não marca direto na agenda mostra só o valor, sem a duração.
+  var valorServico = function (s) {
+    if (s.semPreco) {
+      if (s.modo === 'avaliacao') return 'Valor definido na avaliação';
+      return s.cat === 'cursos' ? 'Datas e valores pelo WhatsApp' : 'Valor pelo WhatsApp';
+    }
+    var preco = (s.aPartir ? 'a partir de ' : '') + moeda(s.preco);
+    if (s.modo !== 'online') return preco.charAt(0).toUpperCase() + preco.slice(1);
+    return duracao(s.minutos) + ' · ' + preco;
+  };
 
   // Resumo de uma lista de procedimentos: total, duração e nome curto.
   var pacote = function (lista) {
@@ -548,10 +564,11 @@
       marca.innerHTML = ICONE_MAIS; // ícone fixo, sem dados externos
       var cat = categoria(s.cat);
       var como = s.modo === 'avaliacao' ? 'Com avaliação' : 'Pelo WhatsApp';
+      var valor = valorServico(s);
       var attrs = {
         type: 'button',
         'data-id': s.id,
-        'aria-label': nomeServico(s) + ', ' + duracao(s.minutos) + ', ' + moeda(s.preco) + (online ? '' : ', ' + como.toLowerCase()),
+        'aria-label': nomeServico(s) + ', ' + valor.replace(' · ', ', ') + (online ? '' : ', ' + como.toLowerCase()),
         onclick: function () { if (online) escolherServico(s); else abrirOrientacao(s); }
       };
       if (online) attrs['aria-pressed'] = posicaoNaLista(s.id) >= 0 ? 'true' : 'false';
@@ -565,7 +582,7 @@
         ]),
         h('span.ag-serv__nome', { texto: s.nome }),
         s.sub ? h('span.ag-serv__sub', { texto: s.sub }) : null,
-        h('span.ag-serv__info', { texto: duracao(s.minutos) + ' · ' + moeda(s.preco) })
+        h('span.ag-serv__info', { texto: valor })
       ]);
       grade.appendChild(b);
     });
@@ -610,13 +627,16 @@
     var nome = nomeServico(s);
     var comAvaliacao = s.modo === 'avaliacao' && C.avaliacao;
     var agendavel = comAvaliacao && avaliacaoAgendavel();
-    $('#ori-sobre').textContent = comAvaliacao ? 'Começa com uma avaliação' : 'Atendimento pelo WhatsApp';
+    var curso = s.cat === 'cursos';
+    var noiva = s.cat === 'noivas';
+    $('#ori-sobre').textContent = comAvaliacao ? 'Começa com uma avaliação' : curso ? 'Curso · pelo WhatsApp' : noiva ? 'Pacote de noiva' : 'Atendimento pelo WhatsApp';
     $('#ori-titulo').textContent = nome;
     $('#ori-img').src = s.img;
     var txt = $('#ori-txt');
     var acoes = $('#ori-acoes');
     txt.textContent = '';
     acoes.textContent = '';
+    if (s.desc) txt.appendChild(h('p.ag-ori__desc', { texto: s.desc }));
     if (comAvaliacao) {
       txt.appendChild(h('p', { texto: 'Antes deste procedimento, a profissional avalia o seu caso de perto e indica o melhor caminho para você.' }));
       txt.appendChild(h('p.ag-ori__valor', null, [
@@ -638,6 +658,13 @@
         href: linkZap('Olá! Vim pelo site e quero ' + (agendavel ? 'saber mais sobre' : 'agendar uma avaliação para') + ': ' + nome + '.'),
         target: '_blank', rel: 'noopener', texto: agendavel ? 'Falar no WhatsApp' : 'Agendar avaliação pelo WhatsApp'
       }));
+    } else if (curso) {
+      txt.appendChild(h('p', { texto: 'Inclui coffee break, material, apostila, certificado e 3 meses de assessoria pelo WhatsApp. Datas, vagas e valores são combinados direto com a equipe.' }));
+      acoes.appendChild(h('a.botao', { href: linkZap('Olá! Vim pelo site e quero saber sobre o curso de ' + nome + '.'), target: '_blank', rel: 'noopener', texto: 'Quero saber do curso' }));
+    } else if (noiva) {
+      if (!s.semPreco) txt.appendChild(h('p.ag-ori__valor', null, [h('b', { texto: valorServico(s) }), h('span', { texto: 'A data é reservada com contrato, combinado pelo WhatsApp.' })]));
+      else txt.appendChild(h('p', { texto: 'A data é reservada com contrato, combinado pelo WhatsApp.' }));
+      acoes.appendChild(h('a.botao', { href: linkZap('Olá! Vim pelo site e quero saber sobre: ' + nome + '.'), target: '_blank', rel: 'noopener', texto: 'Falar sobre o meu casamento' }));
     } else {
       txt.appendChild(h('p', { texto: 'Este procedimento é combinado direto com a equipe: cada caso pede um tempo e um cuidado diferentes. Chame no WhatsApp e a gente encontra o melhor horário para você.' }));
       acoes.appendChild(h('a.botao', { href: linkZap('Olá! Vim pelo site e quero agendar: ' + nome + '.'), target: '_blank', rel: 'noopener', texto: 'Chamar no WhatsApp' }));
@@ -1333,8 +1360,10 @@
     var q = new URLSearchParams(location.search);
     var s = q.get('servico') ? servicoPorId(q.get('servico')) : null;
     var cat = q.get('categoria');
+    if (cat === 'rosto') cat = 'labios'; // links antigos, de antes de Lábios e Depilação virarem tópicos
     history.replaceState({ tela: 'inicio' }, '', location.pathname + location.search);
-    if (s && s.modo === 'oculto') s = null;
+    // procedimento fora da agenda: abre a categoria dele
+    if (s && s.modo === 'oculto') { cat = cat || s.cat; s = null; }
     if (s && s.modo !== 'online') {
       est.cat = s.cat;
       ir('servicos');

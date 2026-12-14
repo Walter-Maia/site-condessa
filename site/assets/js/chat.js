@@ -269,6 +269,7 @@
         var info = criar('div', 'cw-produto');
         info.appendChild(criar('small', '', 'Adicionado do site'));
         info.appendChild(criar('strong', '', prod.nome));
+        if (m.nota) info.appendChild(criar('span', 'cw-produto__nota', (prod.pergunta ? prod.pergunta.rotulo : 'Cor') + ': ' + m.nota));
         info.appendChild(criar('span', '', (m.qtd > 1 ? m.qtd + ' × ' : '') + moeda.format(prod.preco)));
         bolha.appendChild(info);
       } else if (m.t === 'resumo') {
@@ -938,7 +939,8 @@
       falar([txt(fala + '\nSua sacola: *' + plural(n, 'item', 'itens') + ' · ' + moeda.format(subtotal()) + '*.')], opcoesLivres());
     };
 
-    var adicionar = function (id, origem) {
+    // nota: a cor ou o tom escolhido na página do produto (vira a anotação do item)
+    var adicionar = function (id, origem, nota) {
       var p = porId[id];
       if (!p) return;
       if ((sacola[id] || 0) >= limite(id)) {
@@ -949,13 +951,18 @@
         return;
       }
       sacola[id] = Math.min((sacola[id] || 0) + 1, 99);
+      if (nota) {
+        var antes = est.notas[id] ? est.notas[id].split(', ') : [];
+        if (antes.indexOf(nota) < 0) antes.push(nota);
+        est.notas[id] = antes.join(', ');
+      }
       salvarSacola();
       desenharSacola();
       pulsar(cfg.contador);
       if (!est.msgs.length) boasVindas(true);
 
       var ultima = est.msgs[est.msgs.length - 1];
-      if (ultima && ultima.t === 'produto' && ultima.id === id && noUltimoProduto && noUltimoProduto === lista.lastElementChild) {
+      if (ultima && ultima.t === 'produto' && ultima.id === id && (ultima.nota || '') === (nota || '') && noUltimoProduto && noUltimoProduto === lista.lastElementChild) {
         ultima.qtd = (ultima.qtd || 1) + 1;
         var novo = montar(ultima);
         if (noUltimoProduto.classList.contains('cw-msg--seq')) novo.classList.add('cw-msg--seq');
@@ -963,7 +970,7 @@
         noUltimoProduto = novo;
         salvarChat();
       } else {
-        noUltimoProduto = publicar({ de: 'cliente', t: 'produto', id: id, qtd: 1 });
+        noUltimoProduto = publicar(nota ? { de: 'cliente', t: 'produto', id: id, qtd: 1, nota: nota } : { de: 'cliente', t: 'produto', id: id, qtd: 1 });
       }
 
       voar(origem);

@@ -27,15 +27,22 @@
   };
   var real = function (extra) { extra.exemplo = false; return extra; };
 
-  /* Agenda do Studio: como cada procedimento pode ser marcado.
-     modos[id do procedimento] = 'whatsapp' | 'avaliacao' | 'oculto' (sem registro = agenda online).
-     avaliacao: o horário de avaliação que a cliente paga antes; trinksId é o serviço
-     "Avaliação" cadastrado na Trinks (sem ele, no modo real, a avaliação vai para o WhatsApp). */
+  /* Agenda do Studio. Os procedimentos ficam em assets/data/agenda.json; aqui fica só o
+     que a gerente muda por cima deles:
+     modos[id]    = 'online' | 'whatsapp' | 'avaliacao' | 'oculto', quando difere do modo de
+                    agenda.json (lá, sem o campo modo = agenda online).
+     servicos[id] = nome, sub, desc, preco, minutos, img, trinksId, aPartir e semPreco
+                    editados. Um id que não existe em agenda.json é um procedimento criado
+                    na gerência e também leva cat.
+     avaliacao    = o horário de avaliação que a cliente paga antes; trinksId é o serviço
+                    "Avaliação" cadastrado na Trinks (sem ele, no modo real, vai para o WhatsApp). */
   var AGENDA = {
     avaliacao: { preco: 50, minutos: 30, abate: true, trinksId: 0 },
-    modos: { nanofios: 'avaliacao' }
+    modos: {},
+    servicos: {}
   };
-  var MODOS = ['whatsapp', 'avaliacao', 'oculto'];
+  var MODOS = ['online', 'whatsapp', 'avaliacao', 'oculto'];
+  var IMG_SERVICO = /^(assets\/img\/proc-[a-z0-9-]+\.webp|loja\/[a-f0-9]{16}\.(webp|jpg|png)|data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+)$/;
 
   var SEMENTE = {
     rev: 0,
@@ -151,7 +158,10 @@
       P('rosto', 'base', 'base-matte', 'Base matte alta cobertura', 64.9,
         'Cobertura alta e acabamento sequinho, que segura a oleosidade.',
         { pontos: ['Acabamento matte', 'Longa duração'],
-          pergunta: { rotulo: 'Tom', txt: 'Qual o seu tom para a *base matte*?', opcoes: ['Claro', 'Médio', 'Escuro', 'Quero ajuda'] } }),
+          pergunta: { rotulo: 'Tom', txt: 'Qual o seu tom para a *base matte*?', opcoes: ['Claro', 'Médio', 'Escuro', 'Quero ajuda'] },
+          // exemplo de cartela: cada variação vira uma amostra de cor na página do produto
+          variacoes: [{ nome: 'Claro 01', cor: '#f1d3b8' }, { nome: 'Claro 02', cor: '#e6c09c' }, { nome: 'Médio 03', cor: '#d4a57c' },
+            { nome: 'Médio 04', cor: '#c28e64' }, { nome: 'Escuro 05', cor: '#9c6a45' }, { nome: 'Escuro 06', cor: '#6f4630' }] }),
       P('rosto', 'base', 'base-stick', 'Base stick cremosa', 58.9,
         'Em bastão: prática para a bolsa e fácil de construir a cobertura.',
         { pontos: ['Cobertura média a alta', 'Serve também para contornar'],
@@ -333,6 +343,17 @@
     var av = ag.avaliacao || {};
     var modos = {};
     for (var id in (ag.modos || {})) if (MODOS.indexOf(ag.modos[id]) >= 0) modos[id] = ag.modos[id];
+    var servicos = {};
+    for (var sid in (ag.servicos || {})) {
+      var x = ag.servicos[sid];
+      if (!x || typeof x !== 'object' || !/^[a-z0-9-]{1,60}$/.test(sid)) continue;
+      var a = {};
+      ['nome', 'sub', 'desc', 'cat'].forEach(function (k) { if (typeof x[k] === 'string') a[k] = x[k]; });
+      ['preco', 'minutos', 'trinksId'].forEach(function (k) { if (isFinite(Number(x[k])) && x[k] !== '' && x[k] !== null && x[k] !== undefined) a[k] = Math.max(0, Number(x[k])); });
+      ['aPartir', 'semPreco'].forEach(function (k) { if (typeof x[k] === 'boolean') a[k] = x[k]; });
+      if (typeof x.img === 'string' && IMG_SERVICO.test(x.img)) a.img = x.img;
+      servicos[sid] = a;
+    }
     c.agenda = {
       avaliacao: {
         preco: Math.max(0, Number(av.preco) || 0),
@@ -340,7 +361,8 @@
         abate: av.abate !== false,
         trinksId: Math.max(0, Math.round(Number(av.trinksId) || 0))
       },
-      modos: modos
+      modos: modos,
+      servicos: servicos
     };
     c.pontos = c.pontos.filter(function (p) { return p && p.id && p.nome; });
     c.pontos.forEach(function (p) {
@@ -360,6 +382,10 @@
       if (p.estoque === undefined) p.estoque = estoqueSemente[p.id] !== undefined ? estoqueSemente[p.id] : null;
       p.estoque = typeof p.estoque === 'number' && p.estoque >= 0 ? Math.floor(p.estoque) : null;
       if (p.pergunta && !(p.pergunta.rotulo && p.pergunta.txt && Array.isArray(p.pergunta.opcoes) && p.pergunta.opcoes.length)) delete p.pergunta;
+      // cores ou tons: nome, cor (#rrggbb) e foto opcional de cada um
+      p.variacoes = (Array.isArray(p.variacoes) ? p.variacoes : []).filter(function (v) { return v && v.nome; }).slice(0, 30).map(function (v) {
+        return { nome: String(v.nome).slice(0, 40), cor: /^#[0-9a-f]{6}$/i.test(v.cor || '') ? v.cor.toLowerCase() : '', img: typeof v.img === 'string' ? v.img : '' };
+      });
     });
     return c;
   };
@@ -484,7 +510,59 @@
     return 'assets/img/' + img;
   };
 
+  /* ---------- Procedimentos do Studio ---------- */
+
+  // Caminho da foto de um procedimento, venha de agenda.json, do servidor ou do navegador.
+  var fotoServico = function (img) {
+    return /^loja\//.test(img || '') ? 'assets/img/' + img : img;
+  };
+
+  /* Junta agenda.json (base) com o que a gerente mudou (ag = catalogo.agenda).
+     Cada procedimento sai com modo resolvido ('online' quando não há outro),
+     editado: true se a gerente mexeu nele e novo: true se foi criado na gerência.
+     Preço de exemplo (exemplo: true) deixa de ser exemplo quando a gerente salva o procedimento. */
+  var studio = function (base, ag) {
+    ag = ag || {};
+    var ajustes = ag.servicos || {};
+    var modos = ag.modos || {};
+    var cats = {};
+    (base.categorias || []).forEach(function (c) { cats[c.id] = true; });
+    var vistos = {};
+    var lista = (base.servicos || []).map(function (s0) {
+      var s = copia(s0);
+      vistos[s.id] = true;
+      s.modoBase = s.modo || 'online';
+      var a = ajustes[s.id];
+      if (a) {
+        for (var k in a) if (k !== 'cat') s[k] = a[k];
+        s.editado = true;
+        delete s.exemplo;
+      }
+      return s;
+    });
+    for (var id in ajustes) {
+      var a = ajustes[id];
+      if (vistos[id] || !cats[a.cat] || !a.nome) continue;
+      var s = { id: id, trinksId: 0, cat: a.cat, nome: '', sub: '', minutos: 60, preco: 0, img: '', desc: '', novo: true, modoBase: 'online' };
+      for (var k in a) s[k] = a[k];
+      // entra logo depois do último procedimento da mesma categoria
+      var depois = -1;
+      lista.forEach(function (x, i) { if (x.cat === s.cat && x.modo !== 'oculto') depois = i; });
+      if (depois < 0) lista.push(s); else lista.splice(depois + 1, 0, s);
+    }
+    lista.forEach(function (s) {
+      s.modo = MODOS.indexOf(modos[s.id]) >= 0 ? modos[s.id] : s.modoBase;
+      if (!s.img) s.img = (base.categorias.filter(function (c) { return c.id === s.cat; })[0] || {}).img || 'assets/img/proc-sobrancelhas.webp';
+      s.img = fotoServico(s.img);
+      s.preco = Number(s.preco) || 0;
+      s.minutos = Math.max(10, Math.round(Number(s.minutos) || 60));
+    });
+    return lista;
+  };
+
   window.CondessaCatalogo = {
+    studio: studio,
+    fotoServico: fotoServico,
     carregar: carregar,
     salvar: salvar,
     entrar: entrar,

@@ -197,6 +197,7 @@
   /* ---------- Formulário de produto ---------- */
   var emEdicao = null;   // produto aberto no formulário, ou null para um novo
   var fotoNova;          // undefined = não mexeu; '' = tirou a foto; data URL = foto escolhida
+  var variacoesEdit = []; // cores do produto aberto: { nome, cor, img, fotoNova }
 
   var precoDe = function (texto) {
     var t = String(texto).replace(/[^\d.,]/g, '');
@@ -237,7 +238,10 @@
     $('p-estoque').value = typeof p.estoque === 'number' ? p.estoque : '';
     $('p-rotulo').value = p.pergunta ? p.pergunta.rotulo : '';
     $('p-opcoes').value = p.pergunta ? p.pergunta.opcoes.join(', ') : '';
-    document.querySelector('#dlg-produto .g-mais').open = !!p.pergunta;
+    document.querySelector('#dlg-produto .g-mais').open = !!p.pergunta && !(p.variacoes || []).length;
+    variacoesEdit = (p.variacoes || []).map(function (v) { return { nome: v.nome, cor: v.cor, img: v.img }; });
+    desenharVariacoesEdit();
+    $('p-var-caixa').open = variacoesEdit.length > 0;
     preencherPontos($('p-ponto'), false, p.ponto);
     preencherTopicos($('p-topico'), $('p-ponto').value, p.topico);
     $('p-arquivo').value = '';
@@ -247,26 +251,102 @@
     $('dlg-produto').scrollTop = 0;
   };
 
+  /* ---------- Cores e tons do produto ---------- */
+  var COR_PADRAO = '#c8a27a';
+  var desenharVariacoesEdit = function () {
+    var ul = $('p-vars');
+    ul.textContent = '';
+    variacoesEdit.forEach(function (v, i) {
+      var li = criar('li', 'g-var');
+      var cor = criar('input');
+      cor.type = 'color';
+      cor.value = v.cor || COR_PADRAO;
+      cor.setAttribute('data-var-cor', i);
+      cor.setAttribute('aria-label', 'Cor da opção ' + (i + 1));
+      var nome = criar('input');
+      nome.type = 'text';
+      nome.maxLength = 40;
+      nome.placeholder = 'Nome (ex.: Nude 02)';
+      nome.value = v.nome;
+      nome.autocomplete = 'off';
+      nome.setAttribute('data-var-nome', i);
+      nome.setAttribute('aria-label', 'Nome da opção ' + (i + 1));
+      var foto = criar('label', 'g-var__foto');
+      foto.title = 'Foto desta cor (opcional)';
+      var arq = criar('input', 'so-leitor');
+      arq.type = 'file';
+      arq.accept = 'image/*';
+      arq.setAttribute('data-var-foto', i);
+      arq.setAttribute('aria-label', 'Foto da opção ' + (i + 1) + ' (opcional)');
+      foto.appendChild(arq);
+      if (v.fotoNova || v.img) {
+        var img = new Image();
+        img.alt = '';
+        img.src = v.fotoNova || Cat.foto({ nome: v.nome || 'C', img: v.img }, true);
+        foto.appendChild(img);
+      } else {
+        foto.appendChild(criar('span', '', 'Foto'));
+      }
+      li.appendChild(cor);
+      li.appendChild(nome);
+      li.appendChild(foto);
+      li.appendChild(botaoIcone('lixo', 'Tirar a opção ' + (v.nome || i + 1), { 'var-tirar': i }, 'g-acao--perigo'));
+      ul.appendChild(li);
+    });
+  };
+  $('p-vars').addEventListener('input', function (ev) {
+    var i = ev.target.getAttribute('data-var-nome') || ev.target.getAttribute('data-var-cor');
+    if (i === null) return;
+    var v = variacoesEdit[+i];
+    if (ev.target.hasAttribute('data-var-nome')) v.nome = ev.target.value;
+    else v.cor = ev.target.value;
+  });
+  $('p-vars').addEventListener('change', function (ev) {
+    var i = ev.target.getAttribute('data-var-foto');
+    if (i === null || !ev.target.files[0]) return;
+    reduzir(ev.target.files[0]).then(function (dados) {
+      variacoesEdit[+i].fotoNova = dados;
+      desenharVariacoesEdit();
+    }, function (e) { erroProduto(e.message); });
+  });
+  $('p-vars').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-var-tirar]');
+    if (!b) return;
+    variacoesEdit.splice(+b.getAttribute('data-var-tirar'), 1);
+    desenharVariacoesEdit();
+  });
+  $('p-var-nova').addEventListener('click', function () {
+    variacoesEdit.push({ nome: '', cor: COR_PADRAO, img: '' });
+    desenharVariacoesEdit();
+    var campos = $('p-vars').querySelectorAll('[data-var-nome]');
+    campos[campos.length - 1].focus();
+  });
+
   $('novo-produto').addEventListener('click', function (ev) { abrirProduto(null, null, null, ev.currentTarget); });
   $('p-ponto').addEventListener('change', function () { preencherTopicos($('p-topico'), $('p-ponto').value); });
   $('p-nome').addEventListener('input', mostrarFoto);
   $('p-tirar-foto').addEventListener('click', function () { fotoNova = ''; $('p-arquivo').value = ''; mostrarFoto(); });
 
-  // Reduz a foto no próprio navegador: quadrada, 800 px, WebP (ou JPEG onde não houver).
-  var reduzir = function (arquivo) {
+  // Reduz a foto no próprio navegador, WebP (ou JPEG onde não houver):
+  // quadrada de 800 px (produto) ou em pé, 720 × 900 (procedimento do Studio).
+  var reduzir = function (arquivo, emPe) {
     return new Promise(function (ok, erro) {
       if (!/^image\//.test(arquivo.type)) { erro(new Error('Escolha um arquivo de imagem.')); return; }
       var url = URL.createObjectURL(arquivo);
       var img = new Image();
       img.onload = function () {
-        var lado = Math.min(img.naturalWidth, img.naturalHeight);
-        var tam = Math.min(800, lado);
+        var razao = emPe ? 4 / 5 : 1;
+        var W = img.naturalWidth, H = img.naturalHeight;
+        var cw = Math.min(W, H * razao), ch = cw / razao;
+        var largura = Math.round(Math.min(emPe ? 720 : 800, cw));
+        var altura = Math.round(largura / razao);
         var tela = document.createElement('canvas');
-        tela.width = tela.height = tam;
+        tela.width = largura;
+        tela.height = altura;
         var ctx = tela.getContext('2d');
         ctx.fillStyle = '#fcfaf6';
-        ctx.fillRect(0, 0, tam, tam);
-        ctx.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, tam, tam);
+        ctx.fillRect(0, 0, largura, altura);
+        ctx.drawImage(img, (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, largura, altura);
         URL.revokeObjectURL(url);
         var dados = tela.toDataURL('image/webp', 0.82);
         if (dados.indexOf('data:image/webp') !== 0) dados = tela.toDataURL('image/jpeg', 0.85);
@@ -304,7 +384,11 @@
     var botao = $('p-salvar');
     botao.disabled = true;
     var subir = fotoNova ? Cat.enviarFoto(fotoNova) : Promise.resolve(fotoNova);
-    subir.then(function (img) {
+    var subirCores = Promise.all(variacoesEdit.map(function (v) {
+      return v.fotoNova ? Cat.enviarFoto(v.fotoNova).then(function (img) { v.img = img; delete v.fotoNova; }) : null;
+    }));
+    Promise.all([subir, subirCores]).then(function (r) {
+      var img = r[0];
       var p = emEdicao;
       if (!p) {
         p = { id: Cat.novoId(nome, cat.produtos.map(function (x) { return x.id; })), img: '' };
@@ -323,8 +407,16 @@
       p.exemplo = false;
       if (img !== undefined) p.img = img;
 
+      p.variacoes = variacoesEdit.filter(function (v) { return v.nome.trim(); }).map(function (v) {
+        return { nome: v.nome.trim(), cor: v.cor || '', img: v.img || '' };
+      });
       var rotulo = $('p-rotulo').value.trim();
       var opcoes = $('p-opcoes').value.split(',').map(function (o) { return o.trim(); }).filter(Boolean).slice(0, 10);
+      // com cores cadastradas, a pergunta do chat é a escolha entre elas
+      if (p.variacoes.length) {
+        rotulo = rotulo || 'Cor';
+        opcoes = p.variacoes.slice(0, 9).map(function (v) { return v.nome; }).concat(['Escolho no atendimento']);
+      }
       if (rotulo && opcoes.length) {
         // mantém o texto da pergunta que já existia, se o assunto não mudou
         var txt = p.pergunta && p.pergunta.rotulo === rotulo ? p.pergunta.txt : rotulo + ' de *' + nome + '*: qual você quer?';
@@ -658,15 +750,31 @@
   });
 
   /* =====================================================================
-     AGENDA
+     STUDIO: procedimentos da agenda e da página do Studio
+     A base fica em assets/data/agenda.json; o que a gerente muda vai em
+     cat.agenda.modos (como marcar) e cat.agenda.servicos (texto, preço, foto e os criados aqui).
      ===================================================================== */
 
   var MODOS = [
     ['online', 'Agenda online'],
     ['whatsapp', 'Só pelo WhatsApp'],
     ['avaliacao', 'Com avaliação antes'],
-    ['oculto', 'Não mostrar na agenda']
+    ['oculto', 'Fora do site']
   ];
+
+  var servicosStudio = function () { return agendaStudio ? Cat.studio(agendaStudio, cat.agenda) : []; };
+  var servicoStudio = function (id) { return servicosStudio().filter(function (s) { return s.id === id; })[0] || null; };
+  var categoriaStudio = function (id) { return agendaStudio.categorias.filter(function (c) { return c.id === id; })[0] || null; };
+  // a foto que o procedimento tem sem a mudança da gerente
+  var fotoOriginal = function (id, catId) {
+    var b = agendaStudio.servicos.filter(function (s) { return s.id === id; })[0];
+    return b ? b.img : (categoriaStudio(catId) || {}).img || '';
+  };
+
+  var resumoServico = function (s) {
+    var preco = s.semPreco ? 'preço não aparece no site' : (s.aPartir ? 'a partir de ' : '') + moeda.format(s.preco);
+    return s.minutos + ' min · ' + preco + (s.novo ? ' · criado por você' : s.editado ? ' · editado' : '');
+  };
 
   var desenharAgenda = function () {
     var av = cat.agenda.avaliacao;
@@ -678,27 +786,53 @@
     var area = $('g-servicos');
     area.textContent = '';
     $('agenda-erro').hidden = !!agendaStudio || agendaStudio === null;
+    $('studio-resumo').textContent = '';
     if (!agendaStudio) return;
+    var lista = servicosStudio();
+    var visiveis = lista.filter(function (s) { return s.modo !== 'oculto'; });
+    var exemplos = visiveis.filter(function (s) { return s.exemplo; }).length;
+    $('studio-resumo').textContent = plural(visiveis.length, 'procedimento no site', 'procedimentos no site') +
+      ' · ' + plural(lista.length - visiveis.length, 'fora do site', 'fora do site') +
+      (exemplos ? ' · ' + plural(exemplos, 'com preço de exemplo', 'com preço de exemplo') : '');
+
     agendaStudio.categorias.forEach(function (c) {
-      var servicos = agendaStudio.servicos.filter(function (s) { return s.cat === c.id; });
-      if (!servicos.length) return;
-      var bloco = criar('section');
-      bloco.appendChild(criar('h2', '', c.nome));
+      // os que estão no site primeiro; os de fora, no fim do tópico
+      var servicos = lista.filter(function (s) { return s.cat === c.id && s.modo !== 'oculto'; })
+        .concat(lista.filter(function (s) { return s.cat === c.id && s.modo === 'oculto'; }));
+      var bloco = criar('section', 'g-studio-cat');
+      var cab = criar('div', 'g-studio-cat__cab');
+      cab.appendChild(criar('h2', '', c.nome));
+      var novo = criar('button', 'g-mini__novo', '+ Novo procedimento em ' + c.nome);
+      novo.type = 'button';
+      novo.setAttribute('data-novo-servico', c.id);
+      cab.appendChild(novo);
+      bloco.appendChild(cab);
       servicos.forEach(function (s) {
-        var linha = criar('div', 'g-serv');
+        var nome = s.nome + (s.sub ? ' · ' + s.sub : '');
+        var linha = criar('div', 'g-serv' + (s.modo === 'oculto' ? ' is-oculto' : ''));
+        var img = new Image();
+        img.src = s.img;
+        img.alt = '';
+        img.width = 40;
+        img.height = 50;
+        img.loading = 'lazy';
+        img.className = 'g-serv__foto';
+        linha.appendChild(img);
         var txt = criar('div', 'g-serv__txt');
-        txt.appendChild(criar('b', '', s.nome + (s.sub ? ' · ' + s.sub : '')));
-        txt.appendChild(criar('span', '', s.minutos + ' min · ' + moeda.format(s.preco)));
+        txt.appendChild(criar('b', '', nome));
+        txt.appendChild(criar('span', '', resumoServico(s)));
+        if (s.exemplo) txt.appendChild(criar('em', 'g-etiqueta', 'preço de exemplo'));
         linha.appendChild(txt);
         var rotulo = criar('label', 'ordem');
-        rotulo.appendChild(criar('span', 'so-leitor', 'Como marcar ' + s.nome));
+        rotulo.appendChild(criar('span', 'so-leitor', 'Como marcar ' + nome));
         var sel = criar('select');
         MODOS.forEach(function (m) { sel.appendChild(new Option(m[1], m[0])); });
-        sel.value = cat.agenda.modos[s.id] || 'online';
+        sel.value = s.modo;
         sel.setAttribute('data-servico', s.id);
         sel.setAttribute('data-modo', sel.value);
         rotulo.appendChild(sel);
         linha.appendChild(rotulo);
+        linha.appendChild(botaoIcone('editar', 'Editar ' + nome, { 'editar-servico': s.id }));
         bloco.appendChild(linha);
       });
       area.appendChild(bloco);
@@ -708,11 +842,134 @@
   $('g-servicos').addEventListener('change', function (ev) {
     var sel = ev.target.closest('select[data-servico]');
     if (!sel) return;
-    var id = sel.getAttribute('data-servico');
-    if (sel.value === 'online') delete cat.agenda.modos[id];
-    else cat.agenda.modos[id] = sel.value;
+    var s = servicoStudio(sel.getAttribute('data-servico'));
+    if (!s) return;
+    // guarda só o que difere do modo de agenda.json
+    if (sel.value === s.modoBase) delete cat.agenda.modos[s.id];
+    else cat.agenda.modos[s.id] = sel.value;
     sel.setAttribute('data-modo', sel.value);
+    sel.closest('.g-serv').classList.toggle('is-oculto', sel.value === 'oculto');
     gravar();
+  });
+
+  $('g-servicos').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-novo-servico], [data-editar-servico]');
+    if (!b) return;
+    if (b.hasAttribute('data-novo-servico')) abrirServico(null, b.getAttribute('data-novo-servico'), b);
+    else abrirServico(b.getAttribute('data-editar-servico'), null, b);
+  });
+
+  /* ---------- Ficha do procedimento ---------- */
+  var emServico = null;   // procedimento aberto (já com as mudanças), ou um novo
+  var fotoServicoNova;    // undefined = não mexeu; '' = volta à original; data URL = foto escolhida
+
+  var mostrarFotoServico = function () {
+    var original = fotoOriginal(emServico.id, $('s-cat').value || emServico.cat);
+    var atual = fotoServicoNova === '' ? original : fotoServicoNova || (emServico.novo || !emServico.id ? emServico.img || original : emServico.img);
+    $('s-foto').src = Cat.fotoServico(atual);
+    $('s-foto-original').hidden = Cat.fotoServico(atual) === Cat.fotoServico(original);
+  };
+
+  var erroServico = function (texto, campo) {
+    $('erro-servico').textContent = texto;
+    $('erro-servico').hidden = false;
+    if (campo) campo.focus();
+  };
+
+  var abrirServico = function (id, catId, botao) {
+    if (!agendaStudio) return;
+    var s = id ? servicoStudio(id) : { id: null, cat: catId, nome: '', sub: '', preco: null, minutos: 60, desc: '', img: '', trinksId: 0, aPartir: false, semPreco: false, novo: true };
+    if (!s) return;
+    emServico = s;
+    fotoServicoNova = undefined;
+    var c = categoriaStudio(s.cat);
+    $('dlg-servico-titulo').textContent = id ? 'Editar procedimento' : 'Novo procedimento' + (c ? ' em ' + c.nome : '');
+    $('s-nome').value = s.nome;
+    $('s-sub').value = s.sub || '';
+    $('s-preco').value = s.preco == null ? '' : precoTexto(s.preco);
+    $('s-minutos').value = s.minutos;
+    $('s-desc').value = s.desc || '';
+    $('s-trinks').value = s.trinksId || '';
+    $('s-apartir').checked = !!s.aPartir;
+    $('s-sempreco').checked = !!s.semPreco;
+    var sel = $('s-cat');
+    sel.textContent = '';
+    agendaStudio.categorias.forEach(function (x) { sel.appendChild(new Option(x.nome, x.id)); });
+    sel.value = s.cat;
+    $('s-cat-campo').hidden = !!id;
+    var desfazer = $('s-desfazer');
+    desfazer.hidden = !(id && (s.novo || s.editado));
+    desfazer.textContent = s.novo ? 'Excluir' : 'Voltar ao original';
+    $('s-arquivo').value = '';
+    $('erro-servico').hidden = true;
+    mostrarFotoServico();
+    abrirDe($('dlg-servico'), botao);
+    $('dlg-servico').scrollTop = 0;
+  };
+
+  $('s-cat').addEventListener('change', mostrarFotoServico);
+  $('s-foto-original').addEventListener('click', function () { fotoServicoNova = ''; $('s-arquivo').value = ''; mostrarFotoServico(); });
+  $('s-arquivo').addEventListener('change', function (ev) {
+    var arquivo = ev.target.files[0];
+    if (!arquivo) return;
+    reduzir(arquivo, true).then(function (dados) {
+      fotoServicoNova = dados;
+      $('erro-servico').hidden = true;
+      mostrarFotoServico();
+    }, function (e) { erroServico(e.message); });
+  });
+
+  $('s-desfazer').addEventListener('click', function () {
+    var s = emServico;
+    fecharPara($('dlg-servico'));
+    var titulo = s.novo ? 'Excluir “' + s.nome + '”?' : 'Voltar “' + s.nome + '” ao original?';
+    var texto = s.novo ? 'O procedimento sai da agenda e da página do Studio.' : 'Nome, preço, duração, descrição e foto voltam a ser os que vieram com o site.';
+    confirmar(titulo, texto, s.novo ? 'Excluir' : 'Voltar ao original').then(function (sim) {
+      if (!sim) return;
+      delete cat.agenda.servicos[s.id];
+      if (s.novo) delete cat.agenda.modos[s.id];
+      desenharAgenda();
+      avisar(s.novo ? 'Procedimento excluído' : 'Procedimento voltou ao original');
+      gravar();
+    });
+  });
+
+  $('form-servico').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var nome = $('s-nome').value.trim();
+    var semPreco = $('s-sempreco').checked;
+    var preco = $('s-preco').value.trim() === '' && semPreco ? 0 : precoDe($('s-preco').value);
+    var minutos = parseInt($('s-minutos').value, 10);
+    if (!nome) { erroServico('Dê um nome ao procedimento.', $('s-nome')); return; }
+    if (isNaN(preco)) { erroServico('Confira o preço. Exemplo: 150,00', $('s-preco')); return; }
+    if (!(minutos >= 10 && minutos <= 600)) { erroServico('A duração fica entre 10 e 600 minutos.', $('s-minutos')); return; }
+
+    var botao = $('s-salvar');
+    botao.disabled = true;
+    var subir = fotoServicoNova ? Cat.enviarFoto(fotoServicoNova) : Promise.resolve(fotoServicoNova);
+    subir.then(function (img) {
+      var s = emServico;
+      var id = s.id || Cat.novoId(nome, servicosStudio().map(function (x) { return x.id; }));
+      var a = cat.agenda.servicos[id] || {};
+      if (!s.id) a.cat = $('s-cat').value;
+      a.nome = nome;
+      a.sub = $('s-sub').value.trim();
+      a.desc = $('s-desc').value.trim();
+      a.preco = preco;
+      a.minutos = minutos;
+      a.trinksId = parseInt($('s-trinks').value.replace(/\D/g, ''), 10) || 0;
+      a.aPartir = $('s-apartir').checked;
+      a.semPreco = semPreco;
+      if (img === '') delete a.img;
+      else if (img !== undefined) a.img = img;
+      cat.agenda.servicos[id] = a;
+      fecharPara($('dlg-servico'));
+      desenharAgenda();
+      avisar(s.id ? 'Procedimento atualizado' : 'Procedimento criado: já está na agenda e no Studio');
+      return gravar();
+    }, function (e) {
+      erroServico(e.message);
+    }).then(function () { botao.disabled = false; });
   });
 
   $('form-avaliacao').addEventListener('submit', function (ev) {

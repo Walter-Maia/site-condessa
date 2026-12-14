@@ -163,6 +163,17 @@ function limparCatalogo(array $in): array
             'estoque' => is_numeric($p['estoque'] ?? null) ? min(9999, max(0, (int) $p['estoque'])) : null,
             'exemplo' => !empty($p['exemplo']),
         ];
+        // cores ou tons do produto (amostras na loja), cada um com foto opcional
+        $variacoes = [];
+        foreach (lista($p['variacoes'] ?? null, 30) as $v) {
+            if (!is_array($v)) continue;
+            $vnome = limpo($v['nome'] ?? '', 40);
+            if ($vnome === '') continue;
+            $vcor = is_string($v['cor'] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/', $v['cor']) ? strtolower($v['cor']) : '';
+            $vimg = is_string($v['img'] ?? null) && preg_match('/^(prod-[a-z0-9-]+\.webp|loja\/[a-f0-9]{16}\.(webp|jpg|png))$/', $v['img']) ? $v['img'] : '';
+            $variacoes[] = ['nome' => $vnome, 'cor' => $vcor, 'img' => $vimg];
+        }
+        if ($variacoes) $novo['variacoes'] = $variacoes;
         $fala = limpo($p['fala'] ?? '', 200);
         if ($fala !== '') $novo['fala'] = $fala;
         if (is_array($p['pergunta'] ?? null)) {
@@ -182,7 +193,32 @@ function limparCatalogo(array $in): array
     $av = is_array($ag['avaliacao'] ?? null) ? $ag['avaliacao'] : [];
     $modos = [];
     foreach (is_array($ag['modos'] ?? null) ? array_slice($ag['modos'], 0, 300, true) : [] as $sid => $modo) {
-        if (idLimpo((string) $sid) !== '' && in_array($modo, ['whatsapp', 'avaliacao', 'oculto'], true)) $modos[(string) $sid] = $modo;
+        if (idLimpo((string) $sid) !== '' && in_array($modo, ['online', 'whatsapp', 'avaliacao', 'oculto'], true)) $modos[(string) $sid] = $modo;
+    }
+
+    // Procedimentos do Studio editados ou criados na gerência (a base fica em assets/data/agenda.json)
+    $base = json_decode((string) @file_get_contents(__DIR__ . '/../assets/data/agenda.json'), true);
+    $cats = is_array($base) ? array_column($base['categorias'] ?? [], 'id') : [];
+    $daBase = is_array($base) ? array_flip(array_column($base['servicos'] ?? [], 'id')) : [];
+    $servicos = [];
+    foreach (is_array($ag['servicos'] ?? null) ? array_slice($ag['servicos'], 0, 200, true) : [] as $sid => $s) {
+        $sid = idLimpo((string) $sid);
+        if ($sid === '' || !is_array($s)) continue;
+        $novo = isset($daBase[$sid]) ? [] : ['cat' => is_string($s['cat'] ?? null) ? $s['cat'] : ''];
+        if (!isset($daBase[$sid]) && (!in_array($novo['cat'], $cats, true) || limpo($s['nome'] ?? '', 60) === '')) continue;
+        foreach (['nome' => 60, 'sub' => 60, 'desc' => 500] as $k => $max) {
+            if (isset($s[$k])) $novo[$k] = limpo($s[$k], $max);
+        }
+        if (isset($novo['nome']) && $novo['nome'] === '') unset($novo['nome']);
+        if (is_numeric($s['preco'] ?? null)) $novo['preco'] = round(min(99999, max(0, (float) $s['preco'])), 2);
+        if (is_numeric($s['minutos'] ?? null)) $novo['minutos'] = min(600, max(10, (int) $s['minutos']));
+        if (is_numeric($s['trinksId'] ?? null)) $novo['trinksId'] = max(0, (int) $s['trinksId']);
+        foreach (['aPartir', 'semPreco'] as $k) {
+            if (isset($s[$k])) $novo[$k] = $s[$k] === true;
+        }
+        $img = is_string($s['img'] ?? null) ? $s['img'] : '';
+        if (preg_match('/^(assets\/img\/proc-[a-z0-9-]+\.webp|loja\/[a-f0-9]{16}\.(webp|jpg|png))$/', $img)) $novo['img'] = $img;
+        $servicos[$sid] = $novo;
     }
 
     return [
@@ -197,15 +233,25 @@ function limparCatalogo(array $in): array
             ],
             // objeto mesmo quando vazio, para o navegador não receber uma lista
             'modos' => $modos ?: new stdClass(),
+            'servicos' => $servicos ?: new stdClass(),
         ],
     ];
 }
 
 // Fotos que nenhum produto usa mais saem do servidor (com um dia de folga).
-function limparFotosSoltas(array $produtos): void
+// Apaga fotos enviadas que nenhum produto nem procedimento do Studio usa mais (depois de um dia).
+function limparFotosSoltas(array $catalogo): void
 {
     $usadas = [];
-    foreach ($produtos as $p) $usadas[basename($p['img'])] = true;
+    foreach ($catalogo['produtos'] as $p) {
+        $usadas[basename($p['img'])] = true;
+        foreach ($p['variacoes'] ?? [] as $v) {
+            if ($v['img'] !== '') $usadas[basename($v['img'])] = true;
+        }
+    }
+    foreach ((array) $catalogo['agenda']['servicos'] as $s) {
+        if (!empty($s['img'])) $usadas[basename($s['img'])] = true;
+    }
     foreach (glob(PASTA_FOTOS . '/*.{webp,jpg,png}', GLOB_BRACE) ?: [] as $arquivo) {
         if (!isset($usadas[basename($arquivo)]) && filemtime($arquivo) < time() - 86400) @unlink($arquivo);
     }
@@ -274,7 +320,7 @@ try {
                 flock($trava, LOCK_UN);
                 fclose($trava);
             }
-            limparFotosSoltas($novo['produtos']);
+            limparFotosSoltas($novo);
             responder(['rev' => $novo['rev']]);
 
         default:

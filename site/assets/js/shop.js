@@ -65,7 +65,19 @@
     // só o que está visível e tem ponto; a ordem do cadastro é a de "Destaques"
     var PRODUTOS = catalogo.produtos.filter(function (p) { return p.ativo !== false && pontoPor[p.ponto]; });
     var porId = {};
-    PRODUTOS.forEach(function (p, i) { p.ordem = i; porId[p.id] = p; });
+    PRODUTOS.forEach(function (p, i) {
+      p.ordem = i;
+      porId[p.id] = p;
+      // com cores cadastradas, o chat pergunta entre elas quando a cliente não escolheu na página
+      if (p.variacoes && p.variacoes.length) {
+        var rotulo = p.pergunta ? p.pergunta.rotulo : 'Cor';
+        p.pergunta = {
+          rotulo: rotulo,
+          txt: rotulo + ' de *' + p.nome + '*: qual você quer?',
+          opcoes: p.variacoes.slice(0, 12).map(function (v) { return v.nome; }).concat(['Escolho no atendimento'])
+        };
+      }
+    });
     var nomePonto = function (p) { return pontoPor[p.ponto].nome; };
     var nomeTopico = function (p) { var t = pontoPor[p.ponto].topicoPor[p.topico]; return t ? t.nome : ''; };
     var temProduto = function (ponto, topico) {
@@ -118,11 +130,12 @@
     }
 
     // Sem o chat (script bloqueado), o + ainda leva ao WhatsApp com o produto.
-    var adicionar = function (id, origem) {
-      if (chat) { chat.adicionar(id, origem); return; }
+    // nota: a cor ou o tom escolhido na página do produto
+    var adicionar = function (id, origem, nota) {
+      if (chat) { chat.adicionar(id, origem, nota); return; }
       var p = porId[id];
       if (!p) return;
-      window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Olá! Vim pelo site e quero: ' + p.nome), '_blank', 'noopener');
+      window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Olá! Vim pelo site e quero: ' + p.nome + (nota ? ' (' + p.pergunta.rotulo + ': ' + nota + ')' : '')), '_blank', 'noopener');
     };
 
     /* ---------- Abas (pontos) ---------- */
@@ -271,6 +284,17 @@
       var txt = criar('div', 'produto__txt');
       txt.appendChild(criar('p', 'produto__cat', p.marca || nomeTopico(p) || nomePonto(p)));
       txt.appendChild(criar('h3', 'produto__nome', p.nome));
+      if (p.variacoes && p.variacoes.length) {
+        var cores = criar('p', 'produto__cores');
+        cores.setAttribute('aria-label', p.variacoes.length + (p.variacoes.length === 1 ? ' opção' : ' opções') + ' de ' + p.pergunta.rotulo.toLowerCase());
+        p.variacoes.slice(0, 6).forEach(function (v) {
+          var bola = criar('i');
+          bola.style.background = v.cor || 'var(--areia)';
+          cores.appendChild(bola);
+        });
+        cores.appendChild(criar('span', '', p.variacoes.length > 6 ? '+' + (p.variacoes.length - 6) : p.variacoes.length + (p.variacoes.length === 1 ? ' opção' : ' opções')));
+        txt.appendChild(cores);
+      }
       var linha = criar('div', 'produto__linha');
       linha.appendChild(criar('span', 'produto__preco', moeda.format(p.preco)));
       var add = criar('button', 'produto__add');
@@ -366,6 +390,52 @@
     /* ---------- Detalhe ---------- */
     var detalhe = $('detalhe');
     var idDetalhe = null;
+    var variacao = null; // cor ou tom escolhido na página do produto
+
+    var escolherVariacao = function (p, v) {
+      variacao = v;
+      $('detalhe-var-nome').textContent = v ? v.nome : 'escolha abaixo';
+      Array.prototype.forEach.call($('detalhe-amostras').children, function (b, i) {
+        var marcada = v === p.variacoes[i];
+        b.setAttribute('aria-checked', marcada ? 'true' : 'false');
+        b.tabIndex = marcada || (!v && i === 0) ? 0 : -1;
+      });
+      var img = v && v.img ? { nome: p.nome, img: v.img } : p;
+      $('detalhe-img').src = Cat.foto(img);
+    };
+
+    var desenharVariacoes = function (p) {
+      var caixa = $('detalhe-amostras');
+      caixa.textContent = '';
+      $('detalhe-var').hidden = !(p.variacoes && p.variacoes.length);
+      if ($('detalhe-var').hidden) return;
+      $('detalhe-var-rotulo').textContent = p.pergunta.rotulo;
+      p.variacoes.forEach(function (v) {
+        var b = criar('button', 'amostra');
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-label', v.nome);
+        b.title = v.nome;
+        if (v.cor) b.style.backgroundColor = v.cor;
+        else if (v.img) b.style.backgroundImage = 'url("' + Cat.foto({ nome: v.nome, img: v.img }) + '")';
+        else b.appendChild(criar('span', 'amostra__letra', v.nome.charAt(0)));
+        b.addEventListener('click', function () { escolherVariacao(p, variacao === v ? null : v); });
+        caixa.appendChild(b);
+      });
+    };
+
+    // setas do teclado entre as amostras, como num grupo de opções
+    $('detalhe-amostras').addEventListener('keydown', function (ev) {
+      var p = porId[idDetalhe];
+      if (!p || !p.variacoes.length) return;
+      var passo = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0;
+      if (!passo) return;
+      ev.preventDefault();
+      var i = variacao ? p.variacoes.indexOf(variacao) : -1;
+      var n = (i + passo + p.variacoes.length) % p.variacoes.length;
+      escolherVariacao(p, p.variacoes[n]);
+      $('detalhe-amostras').children[n].focus();
+    });
 
     var abrirDetalhe = function (id) {
       var p = porId[id];
@@ -382,6 +452,9 @@
       var pontos = $('detalhe-pontos');
       pontos.textContent = '';
       (p.pontos || []).forEach(function (t) { pontos.appendChild(criar('li', '', t)); });
+      $('detalhe-pontos-tit').hidden = !(p.pontos || []).length;
+      desenharVariacoes(p);
+      escolherVariacao(p, null);
       if (typeof detalhe.showModal === 'function') detalhe.showModal();
       else detalhe.setAttribute('open', '');
     };
@@ -397,7 +470,7 @@
     });
     $('detalhe-add').addEventListener('click', function () {
       if (!idDetalhe) return;
-      adicionar(idDetalhe, $('detalhe-img'));
+      adicionar(idDetalhe, $('detalhe-img'), variacao ? variacao.nome : '');
       fecharDetalhe();
     });
 

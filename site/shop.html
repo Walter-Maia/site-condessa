@@ -55,8 +55,8 @@
   <link rel="preload" href="assets/fonts/italiana-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/base.css?v=31">
-  <link rel="stylesheet" href="assets/css/shop.css?v=23">
-  <link rel="stylesheet" href="assets/css/chat.css?v=21">
+  <link rel="stylesheet" href="assets/css/shop.css?v=24">
+  <link rel="stylesheet" href="assets/css/chat.css?v=22">
 </head>
 <body class="shop">
   <a class="pular" href="#produtos">Pular para os produtos</a>
@@ -182,7 +182,7 @@
           <a class="info info--studio" href="studio.html">
             <p class="sobre">Do outro lado da marca</p>
             <p class="info__grande">Studio Condessa Beauty</p>
-            <p>Cabelo, sobrancelhas, lábios, nails e cursos.</p>
+            <p>Cabelo, sobrancelhas, lábios, unhas, noivas e cursos.</p>
             <span class="link-seta">Entrar no Studio</span>
           </a>
         </div>
@@ -229,6 +229,11 @@
       <p class="sobre" id="detalhe-cat"></p>
       <h2 class="titulo" id="detalhe-nome"></h2>
       <p id="detalhe-desc"></p>
+      <div class="detalhe__var" id="detalhe-var" hidden>
+        <p class="detalhe__var-rotulo"><span id="detalhe-var-rotulo">Cor</span>: <b id="detalhe-var-nome">escolha abaixo</b></p>
+        <div class="amostras" id="detalhe-amostras" role="radiogroup" aria-labelledby="detalhe-var-rotulo"></div>
+      </div>
+      <p class="detalhe__sub" id="detalhe-pontos-tit" hidden>Principais benefícios</p>
       <ul class="detalhe__pontos" id="detalhe-pontos"></ul>
       <p class="detalhe__preco" id="detalhe-preco"></p>
       <button type="button" class="botao botao--cheio" id="detalhe-add">Adicionar ao pedido</button>
@@ -236,8 +241,8 @@
   </dialog>
 
   <script src="assets/js/transicao.js?v=21" defer></script>
-  <script src="assets/js/catalogo.js?v=23" defer></script>
-  <script src="assets/js/chat.js?v=23" defer></script>
-  <script src="assets/js/shop.js?v=23" defer></script>
+  <script src="assets/js/catalogo.js?v=25" defer></script>
+  <script src="assets/js/chat.js?v=24" defer></script>
+  <script src="assets/js/shop.js?v=24" defer></script>
 </body>
 </html>

@@ -75,13 +75,37 @@ function catalogo(): array
         $cat = json_decode($json, true);
         if (!is_array($cat)) throw new RuntimeException('agenda.json inválido');
 
-        // Regras da gerência (loja.json, gravado por api/loja.php): como cada procedimento
-        // pode ser marcado e o horário de avaliação. Sem o arquivo, tudo agenda online.
+        // Regras da gerência (loja.json, gravado por api/loja.php): nome, preço, duração e
+        // modo de cada procedimento, os criados por ela e o horário de avaliação.
+        // Sem o arquivo, vale agenda.json (sem o campo modo = agenda online).
         $loja = json_decode((string) @file_get_contents(pastaPrivada() . '/loja.json'), true);
         $ag = is_array($loja) && is_array($loja['agenda'] ?? null) ? $loja['agenda'] : [];
         $modos = is_array($ag['modos'] ?? null) ? $ag['modos'] : [];
+        $ajustes = is_array($ag['servicos'] ?? null) ? $ag['servicos'] : [];
+        $campos = ['nome', 'sub', 'preco', 'minutos', 'trinksId'];
+        $ids = [];
         foreach ($cat['servicos'] as $i => $s) {
-            if (isset($modos[$s['id']])) $cat['servicos'][$i]['modo'] = (string) $modos[$s['id']];
+            $ids[$s['id']] = true;
+            foreach ($campos as $k) {
+                if (isset($ajustes[$s['id']][$k])) $cat['servicos'][$i][$k] = $ajustes[$s['id']][$k];
+            }
+        }
+        $cats = array_column($cat['categorias'], 'id');
+        foreach ($ajustes as $id => $a) {
+            if (isset($ids[$id]) || !is_array($a) || !in_array($a['cat'] ?? '', $cats, true) || empty($a['nome'])) continue;
+            $cat['servicos'][] = [
+                'id' => (string) $id,
+                'trinksId' => (int) ($a['trinksId'] ?? 0),
+                'cat' => $a['cat'],
+                'nome' => (string) $a['nome'],
+                'sub' => (string) ($a['sub'] ?? ''),
+                'minutos' => max(10, (int) ($a['minutos'] ?? 60)),
+                'preco' => (float) ($a['preco'] ?? 0),
+            ];
+        }
+        foreach ($cat['servicos'] as $i => $s) {
+            $modo = (string) ($modos[$s['id']] ?? ($s['modo'] ?? ''));
+            $cat['servicos'][$i]['modo'] = $modo === 'online' ? '' : $modo;
         }
         $av = is_array($ag['avaliacao'] ?? null) ? $ag['avaliacao'] : [];
         if (!empty($av['trinksId']) && (float) ($av['preco'] ?? 0) > 0) {

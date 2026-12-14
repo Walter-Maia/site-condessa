@@ -509,8 +509,62 @@ body.gerente {
 }
 
 .g-serv__txt {
-  flex: 1 1 220px;
+  flex: 1 1 200px;
   min-width: 0;
+}
+
+.g-serv__foto {
+  flex: none;
+  width: 40px;
+  height: 50px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--areia);
+}
+
+.g-serv.is-oculto .g-serv__foto,
+.g-serv.is-oculto .g-serv__txt b {
+  opacity: 0.5;
+}
+
+.g-serv > .g-acao {
+  flex: none;
+}
+
+.g-etiqueta {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(217, 196, 154, 0.45);
+  color: var(--cafe);
+  font-size: 0.74rem;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  vertical-align: 0.08em;
+}
+
+.g-studio-cat__cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(107, 74, 56, 0.16);
+}
+
+.g-servicos .g-studio-cat__cab h2 {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.g-studio-resumo {
+  margin-top: 2rem;
+}
+
+.g-studio-resumo + .g-servicos {
+  margin-top: 0.8rem;
 }
 
 .g-serv__txt b {
@@ -610,6 +664,15 @@ body.gerente {
   justify-items: start;
 }
 
+.g-foto--retrato img {
+  width: 96px;
+  height: 120px;
+}
+
+.g-desfazer {
+  margin-right: auto;
+}
+
 .g-foto__botao {
   min-height: 42px;
   padding: 0.4rem 1.1rem;
@@ -638,6 +701,70 @@ body.gerente {
 
 .g-mais[open] {
   padding-bottom: 1rem;
+}
+
+.g-vars {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.g-var {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.g-var input[type="color"] {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border: 1px solid rgba(107, 74, 56, 0.25);
+  border-radius: 50%;
+  background: var(--marfim);
+  cursor: pointer;
+}
+
+.g-var input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.g-var input[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+.g-var input[type="text"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.g-var__foto {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  background: var(--areia);
+  overflow: hidden;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--moca);
+  cursor: pointer;
+}
+
+.g-var__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.g-var__foto:focus-within {
+  outline: 2px solid var(--ouro);
+  outline-offset: 2px;
 }
 
 .g-mais .g-fraco {

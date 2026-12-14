@@ -276,6 +276,7 @@
       });
     }, { rootMargin: '-48% 0px -48% 0px' });
     salas.forEach(function (s) { obsMapa.observe(s.el); });
+    todos('[data-mapa]').forEach(function (el) { obsMapa.observe(el); });
   }
 
   /* ---------- Fotos vivas nos cartões ----------
@@ -293,6 +294,7 @@
     });
 
     var criarVideo = function (f) {
+      if (!f.el.getAttribute('data-clipe')) return; // a gerente trocou a foto: fica só a foto nova
       var v = document.createElement('video');
       v.className = 'cartao__clipe';
       v.muted = true;
@@ -318,6 +320,7 @@
         // pequena espera: quem só passa depressa não baixa nada
         f.espera = setTimeout(function () {
           if (!f.video) criarVideo(f);
+          if (!f.video) return;
           var p = f.video.play();
           if (p && p.catch) p.catch(function () { /* reprodução bloqueada: fica a foto */ });
         }, f.rolagem ? 220 : 90);
@@ -362,11 +365,178 @@
       });
       mostrar();
     }, { rootMargin: '0px 0px -35% 0px' });
-    [salasInicio].concat(salas.map(function (s) { return s.el; })).forEach(function (el) { obsFlut.observe(el); });
+    [salasInicio].concat(salas.map(function (s) { return s.el; }), todos('[data-mapa]')).forEach(function (el) { obsFlut.observe(el); });
     if (contato) new IntersectionObserver(function (es) { noContato = es[0].isIntersecting; mostrar(); }).observe(contato);
   } else if (flutuante) {
     flutuante.classList.add('is-visivel');
   }
+
+  /* ---------- Valores e procedimentos ----------
+     O HTML já chega com os valores de assets/data/agenda.json. Depois da carga, a página
+     confere o que a gerente mudou (/gerente): nome, preço, foto, procedimentos criados
+     por ela ou tirados do site. As mesmas regras de texto do gerador da página. */
+  var moedaStudio = function (v) {
+    return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  };
+  var valorStudio = function (s) {
+    if (s.semPreco) return s.modo === 'avaliacao' ? 'na avaliação' : 'sob consulta';
+    return (s.aPartir ? 'a partir de ' : '') + moedaStudio(s.preco);
+  };
+  var rotuloStudio = function (s, titulo) {
+    var t = titulo.toLowerCase();
+    var sub = s.sub || '';
+    var r = s.nome.toLowerCase() === t ? (sub || 'Valor') : s.nome + (sub && t.indexOf(sub.toLowerCase()) < 0 ? ' · ' + sub : '');
+    return r.charAt(0).toUpperCase() + r.slice(1);
+  };
+  var criar = function (tag, classe, texto) {
+    var n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texto) n.textContent = texto;
+    return n;
+  };
+  var linhaPreco = function (s, titulo) {
+    var li = criar('li');
+    li.appendChild(criar('span', '', rotuloStudio(s, titulo)));
+    li.appendChild(criar('b', '', valorStudio(s)));
+    return li;
+  };
+  var trocarFoto = function (moldura, src) {
+    var img = moldura && moldura.querySelector('img');
+    if (!img || img.getAttribute('src') === src) return;
+    img.src = src;
+    moldura.removeAttribute('data-clipe');
+    var v = moldura.querySelector('video');
+    if (v) v.parentNode.removeChild(v);
+  };
+
+  var aplicarAjustes = function (base, lista) {
+    var porId = {}, fotoBase = {}, naPagina = {};
+    lista.forEach(function (s) { porId[s.id] = s; });
+    base.servicos.forEach(function (s) { fotoBase[s.id] = s.img; });
+    var visivel = function (s) { return s && s.modo !== 'oculto'; };
+    var paginaAgenda = (document.querySelector('a[data-agendar]') || { getAttribute: function () { return 'agendamento.html'; } }).getAttribute('href').split('?')[0];
+    var zap = 'https://api.whatsapp.com/send?phone=' + base.estudio.whatsapp + '&text=';
+
+    // cartões dos procedimentos: valores, foto e cartões que ficaram vazios
+    todos('.cartao[data-servicos]').forEach(function (cartao) {
+      var ids = cartao.getAttribute('data-servicos').split(',');
+      var titulo = cartao.querySelector('h3').textContent;
+      var ul = cartao.querySelector('.precos');
+      var vis = ids.map(function (id) { naPagina[id] = true; return porId[id]; }).filter(visivel);
+      cartao.hidden = !vis.length;
+      if (ul) {
+        ul.textContent = '';
+        vis.forEach(function (s) { ul.appendChild(linhaPreco(s, titulo)); });
+      }
+      var p = porId[ids[0]];
+      if (p && p.img !== fotoBase[p.id]) trocarFoto(cartao.querySelector('.cartao__img'), p.img);
+    });
+
+    // pacotes de noiva e cursos: a lista inteira vem da agenda
+    todos('[data-lista]').forEach(function (ul) {
+      var cat = ul.getAttribute('data-lista');
+      var curso = cat === 'cursos';
+      var itens = {};
+      todos('.pacote[data-servico]', ul).forEach(function (li) { itens[li.getAttribute('data-servico')] = li; });
+      lista.filter(function (s) { return s.cat === cat; }).forEach(function (s) {
+        naPagina[s.id] = true;
+        var li = itens[s.id];
+        if (!visivel(s)) { if (li) li.hidden = true; return; }
+        if (!li) {
+          li = criar('li', 'pacote');
+          li.setAttribute('data-servico', s.id);
+          li.appendChild(criar('p', 'sobre'));
+          li.appendChild(criar('h3', 'titulo'));
+          if (!curso) li.appendChild(criar('p', 'pacote__preco'));
+          li.appendChild(criar('p'));
+          var a = criar('a', 'link-seta', curso ? 'Quero saber do curso' : 'Falar sobre este pacote');
+          a.href = zap + encodeURIComponent('Olá! Vim pelo site e quero saber sobre ' + (curso ? 'o curso de ' : 'o pacote ') + s.nome + '.');
+          a.target = '_blank';
+          a.rel = 'noopener';
+          li.appendChild(a);
+          ul.appendChild(li);
+        }
+        li.hidden = false;
+        var sobre = li.querySelector('.sobre');
+        if (!sobre) { sobre = criar('p', 'sobre'); li.insertBefore(sobre, li.firstChild); }
+        sobre.textContent = s.sub || '';
+        sobre.hidden = !s.sub;
+        li.querySelector('h3').textContent = s.nome;
+        var preco = li.querySelector('.pacote__preco');
+        if (preco) preco.textContent = valorStudio(s);
+        li.querySelector('p:not([class])').textContent = s.desc || '';
+      });
+    });
+
+    // procedimentos sem cartão (criados na gerência ou de volta ao site): entram na sala da categoria
+    todos('.cartao--gerado').forEach(function (c) { c.parentNode.removeChild(c); });
+    todos('.precos [data-gerado]').forEach(function (li) { li.parentNode.removeChild(li); });
+    lista.forEach(function (s) {
+      if (naPagina[s.id] || !visivel(s)) return;
+      var grade = todos('.cartoes[data-cats]').filter(function (g) { return g.getAttribute('data-cats').split(',').indexOf(s.cat) >= 0; })[0];
+      if (!grade) return;
+      var largo = grade.querySelector('.cartao--largo .precos');
+      if (largo) {
+        // sala de um cartão só (Unhas, Bem-estar): o procedimento entra na lista de valores
+        var li = linhaPreco(s, grade.querySelector('.cartao--largo h3').textContent);
+        li.setAttribute('data-gerado', '');
+        largo.appendChild(li);
+        largo.closest('.cartao').hidden = false;
+        return;
+      }
+      var cartao = criar('article', 'cartao cartao--gerado');
+      cartao.setAttribute('data-servicos', s.id);
+      var moldura = criar('div', 'cartao__img');
+      var img = new Image();
+      img.src = s.img;
+      img.alt = '';
+      img.width = 720;
+      img.height = 900;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      moldura.appendChild(img);
+      cartao.appendChild(moldura);
+      var txt = criar('div', 'cartao__txt');
+      txt.appendChild(criar('h3', 'titulo', s.nome));
+      if (s.desc) txt.appendChild(criar('p', '', s.desc));
+      var ul = criar('ul', 'precos');
+      ul.appendChild(linhaPreco(s, s.nome));
+      txt.appendChild(ul);
+      var a = criar('a', 'link-seta', s.modo === 'avaliacao' ? 'Agendar avaliação' : s.modo === 'whatsapp' ? 'Falar no WhatsApp' : 'Agendar horário');
+      a.href = paginaAgenda + '?servico=' + encodeURIComponent(s.id);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      txt.appendChild(a);
+      cartao.appendChild(txt);
+      grade.appendChild(cartao);
+    });
+    remedir();
+  };
+
+  var carregarAjustes = function () {
+    if (!window.fetch || !window.Promise || location.protocol === 'file:') return;
+    var base;
+    fetch('assets/data/agenda.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('agenda'); return r.json(); })
+      .then(function (j) {
+        base = j;
+        if (window.CondessaCatalogo) return;
+        return new Promise(function (ok, erro) {
+          var sc = document.createElement('script');
+          sc.src = 'assets/js/catalogo.js?v=25';
+          sc.onload = ok;
+          sc.onerror = erro;
+          document.head.appendChild(sc);
+        });
+      })
+      .then(function () { return window.CondessaCatalogo.carregar(); })
+      .then(function (r) { aplicarAjustes(base, window.CondessaCatalogo.studio(base, r.catalogo.agenda)); })
+      .catch(function () { /* fica o que veio no HTML */ });
+  };
+  // depois da carga da página, sem disputar a rede com as fotos
+  var quandoLivre = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 400); })(carregarAjustes); };
+  if (document.readyState === 'complete') quandoLivre();
+  else window.addEventListener('load', quandoLivre);
 
   window.addEventListener('scroll', agendar, { passive: true });
   window.addEventListener('resize', aoRedimensionar);
