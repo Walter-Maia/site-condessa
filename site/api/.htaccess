@@ -1,7 +1,7 @@
-# Só index.php (agenda) e loja.php (gerência) respondem pela web. Configuração, núcleo e dados ficam fechados.
+# Só index.php (agenda) e loja.php (gerência e loja) respondem pela web. Configuração, núcleo, ponte do marketplace e dados ficam fechados.
 Options -Indexes
 
-<FilesMatch "^(config|config\.exemplo|nucleo)\.php$">
+<FilesMatch "^(config|config\.exemplo|nucleo|mercado)\.php$">
   Require all denied
 </FilesMatch>
 

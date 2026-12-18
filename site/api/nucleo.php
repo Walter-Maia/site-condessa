@@ -63,8 +63,8 @@ function cfg(): array
 function modoReal(): bool
 {
     $c = cfg();
-    return !empty($c['trinks']['token']) && !empty($c['trinks']['estabelecimentoId'])
-        && !empty($c['mercadopago']['accessToken']);
+    $agenda = agendaAtiva() || (!empty($c['trinks']['token']) && !empty($c['trinks']['estabelecimentoId']));
+    return $agenda && !empty($c['mercadopago']['accessToken']);
 }
 
 function catalogo(): array
@@ -310,6 +310,107 @@ function http(string $metodo, string $url, array $cabecalhos, $corpo = null): ar
     return [$status, is_array($json) ? $json : ['_bruto' => substr($resposta, 0, 500)]];
 }
 
+/* ---------- Concentrador de agenda (OdinChat, na frente da Trinks) ----------
+   Endpoints da coleção postman/Scheduling. Com 'agenda' preenchido em config.php, os
+   horários e a gravação passam por ele (X-Api-Key) e a chave direta da Trinks deixa de
+   ser usada. O concentrador guarda o catálogo por 12 h e a agenda do dia por 60 s, o
+   que poupa a cota mensal da Trinks. */
+
+function agendaCfg(): array
+{
+    static $c = null;
+    if ($c === null) {
+        $a = cfg()['agenda'] ?? [];
+        $a = is_array($a) ? $a : [];
+        $url = rtrim((string) ($a['url'] ?? ''), '/');
+        $c = [
+            'url' => preg_match('#^https://[a-z0-9.-]+(:\d+)?(/[A-Za-z0-9._~/-]*)?$#i', $url) ? $url : '',
+            'integracao' => preg_match('/^[A-Za-z0-9._~-]{1,80}$/', (string) ($a['integracao'] ?? '')) ? (string) $a['integracao'] : '',
+            'apiKey' => (string) ($a['apiKey'] ?? ''),
+            'conexao' => (string) ($a['conexao'] ?? ''),
+        ];
+    }
+    return $c;
+}
+
+function agendaAtiva(): bool
+{
+    $c = agendaCfg();
+    return $c['url'] !== '' && $c['integracao'] !== '' && $c['apiKey'] !== '';
+}
+
+// Devolve [status, json]. $caminho começa em "/" e vem depois de /api/{integracao}.
+function agendaHttp(string $metodo, string $caminho, $corpo = null): array
+{
+    $c = agendaCfg();
+    return http($metodo, $c['url'] . '/api/' . rawurlencode($c['integracao']) . $caminho, ['X-Api-Key' => $c['apiKey']], $corpo);
+}
+
+// Unidade da conta: a de config.php ou a primeira (guardada por 1 hora).
+function agendaConexao(): string
+{
+    static $id = null;
+    if ($id !== null) return $id;
+    $c = agendaCfg();
+    if (preg_match('/^[A-Za-z0-9._~-]{1,80}$/', $c['conexao'])) return $id = $c['conexao'];
+    $arquivo = pastaPrivada() . '/agenda-conexao.json';
+    $g = json_decode((string) @file_get_contents($arquivo), true);
+    if (is_array($g) && is_string($g['id'] ?? null) && ($g['quando'] ?? 0) > time() - 3600 && ($g['conta'] ?? '') === $c['integracao']) return $id = $g['id'];
+    [$status, $json] = agendaHttp('GET', '/connections');
+    $achada = isset($json[0]['connectionId']) ? (string) $json[0]['connectionId'] : '';
+    if ($status !== 200 || !preg_match('/^[A-Za-z0-9._~-]{1,80}$/', $achada)) throw new RuntimeException('Agenda: a conta não tem unidade conectada (' . $status . ')');
+    @file_put_contents($arquivo, json_encode(['id' => $achada, 'conta' => $c['integracao'], 'quando' => time()]), LOCK_EX);
+    return $id = $achada;
+}
+
+function agendaBase(): string
+{
+    return '/connections/' . rawurlencode(agendaConexao());
+}
+
+function agendaErro(array $json, int $status): string
+{
+    return is_string($json['error'] ?? null) && $json['error'] !== '' ? mb_substr($json['error'], 0, 300) : "respondeu $status";
+}
+
+// Horários livres do dia por profissional: [['id' => int, 'nome' => string, 'horas' => ['09:00', ...]]]
+function agendaLivres(array $s, string $data, ?int $soProfissional = null): array
+{
+    $q = ['service' => (string) $s['trinksId'], 'duration' => (int) $s['minutos'], 'step' => (int) regras()['intervaloMinutos']];
+    if ($soProfissional) $q['professional'] = (string) $soProfissional;
+    [$status, $json] = agendaHttp('GET', agendaBase() . '/schedule/' . rawurlencode($data) . '?' . http_build_query($q));
+    if ($status !== 200) throw new RuntimeException('Agenda ' . $data . ' ' . agendaErro($json, $status));
+    $lista = [];
+    foreach (is_array($json['professionals'] ?? null) ? $json['professionals'] : [] as $p) {
+        if (!is_array($p) || !isset($p['professionalId']) || ($p['works'] ?? true) === false) continue;
+        $horas = array_values(array_filter(is_array($p['slots'] ?? null) ? $p['slots'] : [], function ($h) {
+            return is_string($h) && preg_match('/^\d{2}:\d{2}$/', $h);
+        }));
+        $lista[] = ['id' => (int) $p['professionalId'], 'nome' => (string) ($p['name'] ?? ''), 'horas' => $horas];
+    }
+    return $lista;
+}
+
+/* Grava um procedimento da reserva. O concentrador confere o horário de novo (409 se
+   alguém ocupou), acha a cliente pelo telefone ou cadastra, e já deixa confirmado. */
+function agendaGravar(array $r, array $i, string $obs): int
+{
+    [$status, $json] = agendaHttp('POST', agendaBase() . '/appointments', [
+        'serviceId' => (string) $i['trinks_servico'],
+        'professionalId' => (string) $i['profissional_id'],
+        'date' => $r['data'],
+        'time' => $i['hora'],
+        'patientPhone' => '55' . $r['telefone'],
+        'patientName' => $r['nome'],
+        'notes' => mb_substr($obs, 0, 900),
+        'force' => false,
+        'source' => 'site',
+    ]);
+    if ($status === 409) throw new ErroPublico('Horário ocupado antes da gravação', 'conflito', 409);
+    if ($status < 200 || $status >= 300) throw new RuntimeException('Agenda POST /appointments ' . agendaErro($json, $status));
+    return (int) ($json['appointmentId'] ?? $json['appointment']['id'] ?? 0);
+}
+
 /* ---------- Trinks ---------- */
 
 function trinks(string $metodo, string $caminho, array $query = [], $corpo = null): array
@@ -344,7 +445,13 @@ function agendaDoDia(array $s, string $data, ?int $soProfissional = null): array
     $profissionais = [];
     $porHora = [];
     $pagina = 1;
-    do {
+    $paginas = 0;
+    if (agendaAtiva()) {
+        foreach (agendaLivres($s, $data, $soProfissional) as $p) {
+            $profissionais[] = ['id' => $p['id'], 'nome' => $p['nome']];
+            foreach ($p['horas'] as $hr) $porHora[$hr][] = $p['id'];
+        }
+    } else do {
         $query['page'] = $pagina;
         $resp = trinks('GET', '/agendamentos/profissionais/' . $data, $query);
         foreach ($resp['data'] ?? [] as $p) {
@@ -557,8 +664,9 @@ function finalizar(string $codigo, string $pagamentoId): void
                     return;
                 }
             }
-            $clienteId = $r['trinks_cliente'] ?: clienteTrinks($r);
-            atualizarReserva($codigo, ['trinks_cliente' => $clienteId]);
+            // pelo concentrador, a cliente é achada (ou cadastrada) pelo telefone na hora de gravar
+            $clienteId = agendaAtiva() ? 0 : ($r['trinks_cliente'] ?: clienteTrinks($r));
+            if ($clienteId) atualizarReserva($codigo, ['trinks_cliente' => $clienteId]);
 
             $obs = 'Agendado pelo site. Sinal Pix R$ ' . number_format((float) $r['sinal'], 2, ',', '.')
                 . ' pago (Mercado Pago ' . $pagamentoId . '). Código ' . $codigo . '.'
@@ -566,6 +674,18 @@ function finalizar(string $codigo, string $pagamentoId): void
                 . ($r['obs'] ? ' Obs. da cliente: ' . $r['obs'] : '');
             foreach ($itens as $i) {
                 if (isset($feitos[$i['servico']])) continue;
+                if (agendaAtiva()) {
+                    try {
+                        $feitos[$i['servico']] = agendaGravar($r, $i, $obs . ' Valor: R$ ' . number_format((float) $i['preco'], 2, ',', '.') . '.');
+                    } catch (ErroPublico $e) {
+                        atualizarReserva($codigo, ['status' => 'conflito', 'erro' => 'Horário de ' . $i['servico'] . ' ocupado antes da gravação']);
+                        avisarEquipe($r, 'Pago, mas um horário foi ocupado antes de gravar na agenda'
+                            . ($feitos ? ' (parte dos procedimentos já foi gravada).' : '.'));
+                        return;
+                    }
+                    atualizarReserva($codigo, ['trinks_agendamentos' => json_encode($feitos)]);
+                    continue;
+                }
                 $novo = trinks('POST', '/agendamentos', [], [
                     'servicoId' => (int) $i['trinks_servico'],
                     'clienteId' => $clienteId,
@@ -599,6 +719,12 @@ function finalizar(string $codigo, string $pagamentoId): void
 // Horários vagos da profissional direto da Trinks (sem descontar a própria reserva).
 function agendaDoDiaSemSeguro(array $s, string $data, int $profissionalId): array
 {
+    if (agendaAtiva()) {
+        foreach (agendaLivres($s, $data, $profissionalId) as $p) {
+            if ($p['id'] === $profissionalId) return $p['horas'];
+        }
+        return [];
+    }
     $resp = trinks('GET', '/agendamentos/profissionais/' . $data, [
         'servicoId' => $s['trinksId'],
         'servicoDuracao' => $s['minutos'],

@@ -55,6 +55,10 @@
 
 
   var iniciar = function (catalogo) {
+    // loja ligada ao marketplace (Bling): preços, fotos e estoque são os reais
+    var mercado = Cat.mercado();
+    var ilustrativos = PRECOS_ILUSTRATIVOS && !mercado;
+    $('aviso-preco').hidden = !ilustrativos;
     /* ---------- Catálogo ---------- */
     var pontoPor = {};
     catalogo.pontos.forEach(function (p) {
@@ -112,7 +116,22 @@
       produtos: PRODUTOS,
       foto: Cat.foto,
       whatsapp: WHATSAPP,
-      precosIlustrativos: PRECOS_ILUSTRATIVOS,
+      precosIlustrativos: ilustrativos,
+      // grava o pedido no marketplace antes de seguir para o WhatsApp
+      aoEnviar: mercado && mercado.pedidos ? function (p) {
+        var itens = p.itens.map(function (i) {
+          var prod = porId[i.id] || {};
+          var q = prod.pergunta;
+          var item = q && q.itens && i.escolha ? q.itens[i.escolha] : '';
+          return { produto: prod.mkt, qtd: i.qtd, opcoes: item ? [{ grupo: q.grupo, item: item }] : [] };
+        }).filter(function (i) { return i.produto; });
+        if (!itens.length) return Promise.reject(new Error('sem itens'));
+        return Cat.pedido({
+          itens: itens,
+          nome: p.dados.nome,
+          obs: 'Pedido do site #' + p.n + ' · ' + (p.dados.receber === 'entrega' ? 'Entrega: ' + p.dados.endereco : 'Retirada na loja') + ' · Pagamento: ' + p.dados.pagamento
+        });
+      } : null,
       botaoSacola: $('abrir-sacola'),
       contador: $('contador'),
       aoVerProdutos: function () {
@@ -442,7 +461,7 @@
       if (!p) return;
       idDetalhe = id;
       $('detalhe-img').src = Cat.foto(p);
-      $('detalhe-img').alt = p.img ? p.nome + ' (imagem ilustrativa)' : '';
+      $('detalhe-img').alt = p.img ? p.nome + (ilustrativos ? ' (imagem ilustrativa)' : '') : '';
       $('detalhe-cat').textContent = (p.marca ? p.marca + ' · ' : '') + nomePonto(p) + (nomeTopico(p) ? ' · ' + nomeTopico(p) : '');
       $('detalhe-nome').textContent = p.nome;
       $('detalhe-desc').textContent = p.desc;

@@ -11,7 +11,7 @@
   <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/base.css?v=31">
   <link rel="stylesheet" href="assets/css/shop.css?v=23">
-  <link rel="stylesheet" href="assets/css/gerente.css?v=29">
+  <link rel="stylesheet" href="assets/css/gerente.css?v=32">
 </head>
 <body class="gerente">
   <header class="topo topo--claro" id="topo">
@@ -22,6 +22,7 @@
     <div class="topo__acoes">
       <span class="g-salvo" id="salvo" role="status" aria-live="polite"></span>
       <a class="botao botao--linha g-topo-botao" href="shop.html">Ver a loja</a>
+      <button class="botao botao--linha g-topo-botao" type="button" id="trocar-senha" hidden>Trocar senha</button>
       <button class="botao botao--linha g-topo-botao" type="button" id="sair" hidden>Sair</button>
     </div>
   </header>
@@ -34,12 +35,36 @@
       <p class="sobre">Área restrita</p>
       <h1 class="titulo" id="entrada-titulo">Entrar na <em>gerência.</em></h1>
       <form class="g-form" id="form-entrada" novalidate>
+        <input type="text" autocomplete="username" value="gerente" hidden>
         <label class="g-campo">
           <span>Senha</span>
           <input type="password" id="senha" autocomplete="current-password" required>
         </label>
+        <label class="g-ver"><input type="checkbox" data-ver="senha"> Mostrar a senha</label>
         <p class="g-erro" id="erro-entrada" role="alert" hidden></p>
         <button class="botao botao--cheio" type="submit">Entrar</button>
+        <p class="g-fraco">Esqueceu a senha? Quem cuida do site consegue liberar a criação de uma nova pelo painel da hospedagem.</p>
+      </form>
+    </section>
+
+    <section class="g-entrada" id="criacao" hidden aria-labelledby="criacao-titulo">
+      <p class="sobre">Primeiro acesso</p>
+      <h1 class="titulo" id="criacao-titulo">Crie a senha da <em>gerência.</em></h1>
+      <p class="g-fraco g-entrada__lead">Ela passa a ser pedida toda vez que alguém abrir esta página. Guarde em um lugar seguro: só quem tem a senha consegue mudar produtos, preços e agenda.</p>
+      <form class="g-form" id="form-criacao" novalidate>
+        <input type="text" autocomplete="username" value="gerente" hidden>
+        <label class="g-campo">
+          <span>Nova senha</span>
+          <input type="password" id="senha-nova" autocomplete="new-password" minlength="8" maxlength="200" required>
+          <small class="g-fraco">Pelo menos 8 caracteres.</small>
+        </label>
+        <label class="g-campo">
+          <span>Repita a senha</span>
+          <input type="password" id="senha-nova2" autocomplete="new-password" minlength="8" maxlength="200" required>
+        </label>
+        <label class="g-ver"><input type="checkbox" data-ver="senha-nova senha-nova2"> Mostrar a senha</label>
+        <p class="g-erro" id="erro-criacao" role="alert" hidden></p>
+        <button class="botao botao--cheio" type="submit">Criar senha e entrar</button>
       </form>
     </section>
 
@@ -59,6 +84,10 @@
       <div class="faixa-abas g-faixa">
         <div class="abas" role="tablist" aria-label="Áreas da gerência" id="abas-gerente">
           <button class="aba" type="button" role="tab" id="aba-pontos" data-aba="pontos" aria-controls="tela-pontos" aria-selected="true">Catálogo</button>
+          <button class="aba" type="button" role="tab" id="aba-mprodutos" data-aba="mprodutos" aria-controls="tela-mprodutos" aria-selected="false" tabindex="-1" hidden>Produtos</button>
+          <button class="aba" type="button" role="tab" id="aba-mpedidos" data-aba="mpedidos" aria-controls="tela-mpedidos" aria-selected="false" tabindex="-1" hidden>Pedidos</button>
+          <button class="aba" type="button" role="tab" id="aba-mintegracao" data-aba="mintegracao" aria-controls="tela-mintegracao" aria-selected="false" tabindex="-1" hidden>Integração</button>
+          <button class="aba" type="button" role="tab" id="aba-magenda" data-aba="magenda" aria-controls="tela-magenda" aria-selected="false" tabindex="-1" hidden>Agenda</button>
           <button class="aba" type="button" role="tab" id="aba-agenda" data-aba="agenda" aria-controls="tela-agenda" aria-selected="false" tabindex="-1">Studio</button>
         </div>
       </div>
@@ -88,6 +117,153 @@
         <p class="catalogo__vazio" id="g-vazio" hidden>Nenhum produto com esse nome.</p>
         <div class="g-pontos" id="g-pontos"></div>
       </section>
+
+      <!-- ---------- Marketplace: produtos (vêm do Bling) ---------- -->
+      <section id="tela-mprodutos" role="tabpanel" aria-labelledby="aba-mprodutos" hidden>
+        <p class="g-dica">Os produtos desta loja vêm do <b>Bling</b>: nome, categoria, estoque e preço são os de lá. No lápis você muda o <b>preço de cadastro</b> e cuida das <b>fotos</b>. Produto novo se cadastra no Bling e chega aqui na próxima sincronização.</p>
+        <p class="g-demo" id="m-sem-gestao" hidden><b>Só leitura.</b> O login do lojista ainda não foi configurado no servidor, então sincronizar, mudar preço, fotos, tabelas e opcionais ficam desligados. A loja e os pedidos funcionam normalmente.</p>
+        <div class="g-barra">
+          <label class="busca">
+            <span class="so-leitor">Buscar produto</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input type="search" id="m-busca" placeholder="Buscar por nome ou código" autocomplete="off">
+          </label>
+          <button class="botao so-gestao" type="button" data-sinc="alteracoes">Sincronizar com o Bling</button>
+        </div>
+        <div class="g-sobre-lista">
+          <p class="catalogo__resumo" id="m-resumo" aria-live="polite"></p>
+          <p class="catalogo__resumo" id="m-sinc-topo-caixa" hidden><span id="m-sinc-topo"></span></p>
+        </div>
+        <p class="catalogo__vazio" id="m-vazio" hidden></p>
+        <div class="g-blocos" id="m-produtos"></div>
+      </section>
+
+      <!-- ---------- Marketplace: pedidos ---------- -->
+      <section id="tela-mpedidos" role="tabpanel" aria-labelledby="aba-mpedidos" hidden>
+        <p class="g-dica">Pedidos gerados pelo site e pelo atendimento. Os que o <b>Bling</b> recusou ficam guardados aqui e podem ser <b>reenviados</b> depois de corrigir o motivo.</p>
+        <div class="g-sobre-lista">
+          <p class="catalogo__resumo" id="m-pedidos-resumo" aria-live="polite"></p>
+          <button type="button" class="link-seta" id="m-pedidos-atualizar">Atualizar</button>
+        </div>
+        <p class="catalogo__vazio" id="m-pedidos-vazio" hidden>Nenhum pedido gerado ainda.</p>
+        <ul class="g-pedidos" id="m-pedidos"></ul>
+      </section>
+
+      <!-- ---------- Marketplace: integração ---------- -->
+      <section id="tela-mintegracao" role="tabpanel" aria-labelledby="aba-mintegracao" hidden>
+        <p class="g-dica">A ligação da loja com o <b>Bling</b>: quando buscar os produtos, o que mostrar, as <b>tabelas de preço</b> e os <b>opcionais</b> (cor, tamanho, adicionais).</p>
+        <div class="g-blocos so-gestao">
+          <section class="g-cartao g-bloco">
+            <div>
+              <p class="sobre">Sincronização</p>
+              <h2 class="g-cartao__titulo" id="m-conexao-nome">Marketplace</h2>
+            </div>
+            <p class="g-etqs"><span id="m-sinc-estado"></span> <span class="g-fraco" id="m-sinc-numeros"></span></p>
+            <div class="g-botoes">
+              <button class="botao" type="button" data-sinc="alteracoes">Sincronizar alterações</button>
+              <button class="botao botao--linha" type="button" data-sinc="estoque">Só o estoque</button>
+              <button class="botao botao--linha" type="button" data-sinc="completa">Carga completa</button>
+            </div>
+            <p class="g-fraco">“Sincronizar alterações” traz só o que mudou no Bling desde a última vez. A loja reaproveita o catálogo por alguns minutos, então uma mudança pode levar esse tempo para aparecer.</p>
+            <form class="g-linha-nova" id="form-m-nome">
+              <label class="g-campo">
+                <span>Nome da conexão</span>
+                <input type="text" id="m-nome" maxlength="60" autocomplete="off">
+              </label>
+              <button class="botao botao--linha" type="submit">Renomear</button>
+            </form>
+            <button type="button" class="link-seta g-perigo-link" id="m-limpar">Limpar o catálogo guardado</button>
+          </section>
+
+          <section class="g-cartao g-bloco">
+            <div>
+              <p class="sobre">Loja</p>
+              <h2 class="g-cartao__titulo">Configurações</h2>
+            </div>
+            <div id="m-config"></div>
+          </section>
+
+          <section class="g-cartao g-bloco">
+            <div class="g-bloco__cab">
+              <div>
+                <p class="sobre">Preços</p>
+                <h2 class="g-cartao__titulo">Tabelas de preço</h2>
+              </div>
+              <div class="g-botoes">
+                <button class="botao botao--linha g-topo-botao" type="button" id="m-tabelas-importar">Trazer as do Bling</button>
+                <button class="botao g-topo-botao" type="button" id="m-tabela-nova">Nova tabela</button>
+              </div>
+            </div>
+            <div class="g-itens" id="m-tabelas"></div>
+          </section>
+
+          <section class="g-cartao g-bloco">
+            <div class="g-bloco__cab">
+              <div>
+                <p class="sobre">Escolhas da cliente</p>
+                <h2 class="g-cartao__titulo">Opcionais e adicionais</h2>
+              </div>
+              <div class="g-botoes">
+                <button class="botao g-topo-botao" type="button" id="m-grupo-novo">Novo grupo</button>
+              </div>
+            </div>
+            <div class="g-itens" id="m-grupos"></div>
+          </section>
+        </div>
+        <p class="catalogo__vazio so-sem-gestao">Estas opções abrem quando o login do lojista estiver configurado no servidor.</p>
+      </section>
+
+      <!-- ---------- Agenda do dia (concentrador de agenda) ---------- -->
+      <section id="tela-magenda" role="tabpanel" aria-labelledby="aba-magenda" hidden>
+        <p class="g-dica">Quem vem ao <b>Studio</b> em cada dia, direto da agenda da Trinks. Confirme, marque quem já foi <b>contatada</b>, registre <b>atendida</b> ou <b>falta</b> e desmarque quando precisar. O que você fizer aqui vale na agenda de verdade.</p>
+        <div class="g-barra g-dia">
+          <button class="botao botao--linha g-topo-botao" type="button" id="a-antes" aria-label="Dia anterior">‹</button>
+          <input type="date" id="a-dia" aria-label="Dia da agenda">
+          <button class="botao botao--linha g-topo-botao" type="button" id="a-depois" aria-label="Próximo dia">›</button>
+          <button class="botao botao--linha g-topo-botao" type="button" id="a-hoje">Hoje</button>
+        </div>
+        <div class="g-sobre-lista">
+          <p class="catalogo__resumo"><b id="a-dia-nome"></b></p>
+          <p class="catalogo__resumo" id="a-resumo" aria-live="polite"></p>
+        </div>
+
+        <details class="g-cartao g-bloco g-novo-ag" id="a-novo">
+          <summary>Novo agendamento</summary>
+          <form class="g-form" id="form-a-novo" novalidate>
+            <div class="g-grade-campos">
+              <label class="g-campo"><span>Área</span><select id="n-especialidade"></select></label>
+              <label class="g-campo g-campo--largo"><span>Procedimento</span><select id="n-servico"></select></label>
+              <label class="g-campo"><span>Profissional</span><select id="n-profissional"></select></label>
+              <label class="g-campo"><span>Dia</span><input type="date" id="n-dia"></label>
+            </div>
+            <div>
+              <p class="sobre">Horários livres</p>
+              <div class="g-horas" id="n-horarios"></div>
+            </div>
+            <div class="g-grade-campos">
+              <label class="g-campo"><span>Telefone (com DDD)</span><input type="tel" id="n-telefone" inputmode="tel" autocomplete="off" placeholder="31 99999-9999"></label>
+              <label class="g-campo"><span>Nome da cliente</span><input type="text" id="n-nome" maxlength="80" autocomplete="off"></label>
+              <label class="g-campo g-campo--largo"><span>Observação <small>(opcional)</small></span><input type="text" id="n-obs" maxlength="200" autocomplete="off"></label>
+            </div>
+            <p class="g-erro" id="n-erro" role="alert" hidden></p>
+            <p class="g-fraco">Este agendamento entra direto na agenda, sem Pix. A cliente que ainda não tem cadastro é cadastrada pelo telefone.</p>
+            <button class="botao" type="submit">Agendar</button>
+          </form>
+        </details>
+
+        <p class="catalogo__vazio" id="a-vazio" hidden>Nenhum agendamento nesse dia.</p>
+        <ul class="g-ags" id="a-lista"></ul>
+
+        <section class="g-cartao g-bloco">
+          <div>
+            <p class="sobre">Registro</p>
+            <h2 class="g-cartao__titulo">Marcados pelo site e pelo atendimento</h2>
+          </div>
+          <div id="a-historico"></div>
+          <p class="g-fraco" id="a-cota"></p>
+        </section>
+      </section>
+      <datalist id="lista-servicos-agenda"></datalist>
 
       <!-- ---------- Agenda ---------- -->
       <section id="tela-agenda" role="tabpanel" aria-labelledby="aba-agenda" hidden>
@@ -321,6 +497,75 @@
     </form>
   </dialog>
 
+  <!-- ============ Produto do marketplace: preço e fotos ============ -->
+  <dialog class="g-dialogo g-dialogo--largo" id="dlg-mproduto" aria-labelledby="mp-titulo">
+    <form class="g-form" id="form-mproduto" novalidate>
+      <div class="g-dialogo__cab">
+        <h2 class="titulo" id="mp-titulo"></h2>
+        <button class="icone-btn" type="button" data-fechar aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="g-fraco" id="mp-sub"></p>
+      <div class="so-gestao">
+        <p class="sobre">Fotos</p>
+        <div class="g-fotos-m" id="mp-fotos"></div>
+        <div class="g-botoes">
+          <label class="botao botao--linha g-topo-botao">Enviar fotos<input type="file" id="mp-arquivo" accept="image/*" multiple hidden></label>
+          <span class="g-fraco" id="mp-enviando" hidden>Enviando…</span>
+        </div>
+        <div class="g-linha-nova">
+          <label class="g-campo">
+            <span>Ou importar pelo endereço da imagem</span>
+            <input type="url" id="mp-url" placeholder="https://…" autocomplete="off">
+          </label>
+          <button class="botao botao--linha" type="button" id="mp-por-url">Importar</button>
+        </div>
+      </div>
+      <label class="g-campo so-gestao">
+        <span>Preço de cadastro (R$)</span>
+        <input type="text" id="mp-preco" inputmode="decimal" autocomplete="off">
+        <small class="g-fraco" id="mp-preco-nota"></small>
+      </label>
+      <div class="so-gestao">
+        <button type="button" class="link-seta" id="mp-ver-listas">Ver nas listas de preço do Bling</button>
+        <div id="mp-listas"></div>
+      </div>
+      <p class="g-erro" id="mp-erro" role="alert" hidden></p>
+      <div class="g-dialogo__pe">
+        <button class="botao botao--linha" type="button" data-fechar>Fechar</button>
+        <button class="botao so-gestao" type="submit">Salvar preço</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ Trocar senha ============ -->
+  <dialog class="g-dialogo" id="dlg-senha" aria-labelledby="dlg-senha-titulo">
+    <form class="g-form" id="form-senha" novalidate>
+      <h2 class="titulo" id="dlg-senha-titulo">Trocar a senha</h2>
+      <input type="text" autocomplete="username" value="gerente" hidden>
+      <label class="g-campo">
+        <span>Senha atual</span>
+        <input type="password" id="troca-atual" autocomplete="current-password" required>
+      </label>
+      <label class="g-campo">
+        <span>Nova senha</span>
+        <input type="password" id="troca-nova" autocomplete="new-password" minlength="8" maxlength="200" required>
+        <small class="g-fraco">Pelo menos 8 caracteres. Os outros aparelhos que estiverem dentro da gerência precisam entrar de novo.</small>
+      </label>
+      <label class="g-campo">
+        <span>Repita a nova senha</span>
+        <input type="password" id="troca-nova2" autocomplete="new-password" minlength="8" maxlength="200" required>
+      </label>
+      <label class="g-ver"><input type="checkbox" data-ver="troca-atual troca-nova troca-nova2"> Mostrar as senhas</label>
+      <p class="g-erro" id="erro-senha" role="alert" hidden></p>
+      <div class="g-dialogo__pe">
+        <button class="botao botao--linha" type="button" data-fechar>Cancelar</button>
+        <button class="botao" type="submit">Trocar senha</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- ============ Confirmação ============ -->
   <dialog class="g-dialogo" id="dlg-confirma" aria-labelledby="dlg-confirma-titulo">
     <div class="g-form">
@@ -336,7 +581,9 @@
   <p class="g-aviso" id="aviso" role="status" aria-live="polite" hidden></p>
 
   <script src="assets/js/transicao.js?v=21" defer></script>
-  <script src="assets/js/catalogo.js?v=25" defer></script>
-  <script src="assets/js/gerente.js?v=28" defer></script>
+  <script src="assets/js/catalogo.js?v=28" defer></script>
+  <script src="assets/js/gerente.js?v=31" defer></script>
+  <script src="assets/js/gerente-loja.js?v=1" defer></script>
+  <script src="assets/js/gerente-agenda.js?v=1" defer></script>
 </body>
 </html>

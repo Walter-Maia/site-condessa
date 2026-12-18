@@ -315,6 +315,8 @@
   /* ===================================================================== */
 
   var modo = 'demo';
+  // servidor no ar, mas a gerente ainda não criou a senha
+  var semSenha = false;
 
   var estoqueSemente = {};
   SEMENTE.produtos.forEach(function (p) { estoqueSemente[p.id] = p.estoque; });
@@ -390,6 +392,108 @@
     return c;
   };
 
+  /* ---------- Loja ligada ao marketplace (Bling, pelo concentrador) ----------
+     O servidor manda as categorias e os produtos como vêm da API; aqui eles viram
+     pontos (categorias de cima), tópicos (as de dentro) e produtos da loja. */
+  var mercado = null;    // { gestao, pedidos } quando os produtos vêm do marketplace
+  var agendaLigada = false; // agenda do Studio pelo concentrador (a gerência ganha a aba Agenda)
+  var localSalvo = null; // catálogo guardado no servidor (pontos e produtos de antes + agenda)
+
+  var semTags = function (s) {
+    return String(s || '').replace(/<br\s*\/?>|<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  };
+
+  var daVitrine = function (v) {
+    var cats = (v && v.categorias) || [];
+    var porId = {};
+    cats.forEach(function (c) { if (c && c.categoryId != null) porId[String(c.categoryId)] = c; });
+    var pai = function (c) { return c.parentCategoryId != null ? porId[String(c.parentCategoryId)] : null; };
+    // de uma categoria até a de cima: [raiz, filha da raiz no caminho]
+    var caminho = function (c) {
+      var trilha = [c];
+      for (var n = 0, p = pai(c); p && n < 12; n++, p = pai(p)) trilha.unshift(p);
+      return trilha;
+    };
+    var pontos = [];
+    var pontoDe = {};   // id da categoria raiz → ponto
+    var idsPontos = [];
+    var abrirPonto = function (chave, nome) {
+      if (!pontoDe[chave]) {
+        var id = novoId(nome, idsPontos);
+        idsPontos.push(id);
+        pontoDe[chave] = { id: id, nome: nome, topicos: [], chaves: {} };
+        pontos.push(pontoDe[chave]);
+      }
+      return pontoDe[chave];
+    };
+    var abrirTopico = function (pt, chave, nome) {
+      if (!pt.chaves[chave]) {
+        var id = novoId(nome, pt.topicos.map(function (t) { return t.id; }));
+        pt.chaves[chave] = { id: id, nome: nome };
+        pt.topicos.push(pt.chaves[chave]);
+      }
+      return pt.chaves[chave];
+    };
+    // as categorias de cima abrem os pontos na ordem em que vieram
+    cats.forEach(function (c) { if (c && c.categoryId != null && !pai(c)) abrirPonto('c' + c.categoryId, String(c.description || 'Produtos')); });
+
+    var porNome = {};
+    cats.forEach(function (c) { if (c && c.description && !porNome[c.description]) porNome[c.description] = c; });
+    var usados = [];
+    var produtos = [];
+    ((v && v.produtos) || []).forEach(function (m) {
+      if (!m || m.productId == null || !m.name) return;
+      var c = (m.categoryId != null && porId[String(m.categoryId)]) || (m.categoryName && porNome[m.categoryName]) || null;
+      var pt, tp;
+      if (c) {
+        var trilha = caminho(c);
+        pt = abrirPonto('c' + trilha[0].categoryId, String(trilha[0].description || 'Produtos'));
+        tp = trilha[1] ? abrirTopico(pt, 'c' + trilha[1].categoryId, String(trilha[1].description || 'Geral'))
+          : abrirTopico(pt, 'raiz', 'Geral');
+      } else {
+        pt = abrirPonto('sem', 'Outros');
+        tp = abrirTopico(pt, 'raiz', 'Geral');
+      }
+      var id = novoId('m-' + m.productId, usados);
+      usados.push(id);
+      var fotos = Array.isArray(m.images) ? m.images.filter(function (u) { return typeof u === 'string' && /^https?:\/\//.test(u); }) : [];
+      var estoque = null;
+      if (m.available === false) estoque = 0;
+      else if (!m.outOfStock && Number(m.stock) > 0) estoque = Math.floor(Number(m.stock));
+      var p = {
+        id: id, mkt: String(m.productId), ponto: pt.id, topico: tp.id,
+        nome: String(m.name), marca: m.brand ? String(m.brand) : '', codigo: m.code ? String(m.code) : '',
+        preco: Number(m.price) || 0, precoOrigem: Number(m.sourcePrice != null ? m.sourcePrice : m.price) || 0,
+        tabela: m.priceTable ? String(m.priceTable) : '',
+        desc: semTags(m.description), pontos: [], selo: '', img: fotos[0] || '', fotos: fotos,
+        ativo: true, estoque: estoque, opcionais: Array.isArray(m.options) ? m.options : []
+      };
+      // escolha única (cor, tamanho…): o chat pergunta antes de fechar o pedido
+      var g = p.opcionais.filter(function (x) { return x && x.maxChoices === 1 && Array.isArray(x.items) && x.items.length; })[0];
+      if (g) {
+        var itens = {};
+        var nomes = [];
+        g.items.forEach(function (i) { if (i && i.name && i.active !== false && !itens[i.name]) { itens[i.name] = String(i.itemId); nomes.push(String(i.name)); } });
+        if (nomes.length) p.pergunta = { rotulo: String(g.name || 'Opção'), txt: 'Qual opção de ' + String(g.name || 'opção').toLowerCase() + ' você prefere?', opcoes: nomes, grupo: String(g.groupId), itens: itens };
+      }
+      produtos.push(p);
+    });
+    pontos = pontos.filter(function (pt) { return produtos.some(function (p) { return p.ponto === pt.id; }); });
+    pontos.forEach(function (pt) {
+      delete pt.chaves;
+      // categoria sem subcategorias: o único tópico leva o nome dela
+      if (pt.topicos.length === 1 && pt.topicos[0].nome === 'Geral') pt.topicos[0].nome = pt.nome;
+    });
+    return { pontos: pontos, produtos: produtos };
+  };
+
+  // Catálogo da loja com os produtos do marketplace e a agenda guardada à parte.
+  var comMercado = function (vitrine, base) {
+    var m = daVitrine(vitrine);
+    var c = normalizar({ rev: base.rev, agenda: base.agenda, pontos: m.pontos, produtos: m.produtos });
+    return c;
+  };
+
   var doNavegador = function () {
     var c = null;
     try { c = JSON.parse(localStorage.getItem(CHAVE_LOCAL)); } catch (e) { /* sem acesso: usa a semente */ }
@@ -409,8 +513,17 @@
     return comPrazo(fetch(API + '?acao=catalogo', { cache: 'no-store' }), 6000)
       .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
       .then(function (j) {
-        if (!j || j.modo !== 'real') return fim(doNavegador());
-        return fim({ modo: 'real', catalogo: normalizar(j.catalogo) });
+        semSenha = !!(j && j.modo !== 'real' && j.criarSenha);
+        var r = !j || j.modo !== 'real' ? doNavegador() : { modo: 'real', catalogo: normalizar(j.catalogo) };
+        mercado = null;
+        localSalvo = null;
+        agendaLigada = !!(j && j.agenda);
+        if (j && j.mercado && j.mercado.vitrine && Array.isArray(j.mercado.vitrine.produtos)) {
+          mercado = { gestao: !!j.mercado.gestao, pedidos: j.mercado.pedidos !== false };
+          localSalvo = r.catalogo;
+          r.catalogo = comMercado(j.mercado.vitrine, localSalvo);
+        }
+        return fim(r);
       })
       .catch(function () { return fim(doNavegador()); });
   };
@@ -447,6 +560,16 @@
     return enviar('entrar', { senha: senha }).then(function (j) { guardarToken(j.token); return true; });
   };
 
+  // Primeiro acesso: grava a senha no servidor e já entra.
+  var criarSenha = function (senha) {
+    return enviar('criar', { senha: senha }).then(function (j) { guardarToken(j.token); semSenha = false; return true; });
+  };
+
+  // Troca a senha; as sessões abertas em outros aparelhos deixam de valer.
+  var trocarSenha = function (atual, nova) {
+    return enviar('trocar', { atual: atual, nova: nova }).then(function (j) { guardarToken(j.token); return true; });
+  };
+
   var sessaoValida = function () {
     if (modo !== 'real') return Promise.resolve(true);
     if (!token()) return Promise.resolve(false);
@@ -455,6 +578,13 @@
 
   // Grava o catálogo inteiro. Devolve o novo número de revisão.
   var salvar = function (catalogo) {
+    // loja ligada ao marketplace: aqui só a agenda muda; pontos e produtos de antes ficam como estavam
+    if (mercado && localSalvo) {
+      var guardar = copia(localSalvo);
+      guardar.agenda = catalogo.agenda;
+      guardar.rev = catalogo.rev;
+      catalogo = guardar;
+    }
     if (modo === 'real') {
       return enviar('salvar', { catalogo: catalogo }).then(function (j) { return j.rev; });
     }
@@ -505,7 +635,7 @@
   var foto = function (p, pequena) {
     var img = p.img || '';
     if (!img) return quadro(p);
-    if (/^data:image\//.test(img)) return img;
+    if (/^data:image\//.test(img) || /^https?:\/\//.test(img)) return img;
     if (pequena && temMiniatura(p)) return 'assets/img/' + img.replace(/\.webp$/, '-480.webp');
     return 'assets/img/' + img;
   };
@@ -566,6 +696,28 @@
     carregar: carregar,
     salvar: salvar,
     entrar: entrar,
+    criarSenha: criarSenha,
+    // marketplace: null quando a loja não está ligada; senão { gestao, pedidos }
+    mercado: function () { return mercado; },
+    daVitrine: daVitrine,
+    // chamada de gestão (rotas liberadas em api/mercado.php)
+    mkt: function (metodo, caminho, corpo) {
+      return enviar('mercado', { metodo: metodo, caminho: caminho, corpo: corpo === undefined ? null : corpo }).then(function (j) { return j.dados; });
+    },
+    // agenda do Studio pelo concentrador: true quando o servidor tem a chave
+    agendaLigada: function () { return agendaLigada; },
+    // chamada à agenda (rotas liberadas em api/loja.php). Resolve { status, dados }.
+    agenda: function (metodo, caminho, corpo) {
+      return enviar('agenda', { metodo: metodo, caminho: caminho, corpo: corpo === undefined ? null : corpo });
+    },
+    mktProdutos: function () { return enviar('mercado-produtos'); },
+    mktFotos: function (produto, imagens, substituir) {
+      return enviar('mercado-fotos', { produto: produto, imagens: imagens, substituir: !!substituir }).then(function (j) { return j.dados; });
+    },
+    // pedido da cliente: grava no marketplace. Resolve { integrado, numero, pedido, total }.
+    pedido: function (dados) { return comPrazo(enviar('pedido', dados), 45000); },
+    trocarSenha: trocarSenha,
+    semSenha: function () { return semSenha; },
     sair: function () { guardarToken(''); },
     sessaoValida: sessaoValida,
     enviarFoto: enviarFoto,

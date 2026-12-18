@@ -2,18 +2,35 @@
 /* API da gerência: catálogo do Shop (pontos, tópicos, produtos) e regras da agenda.
    loja.php?acao=...
 
-   GET  catalogo   catálogo publicado + modo ("real" quando há senha da gerente em
-                   config.php; "demo" quando não há: a página guarda tudo no navegador)
+   GET  catalogo   catálogo publicado + modo ("real" quando a gerente já tem senha;
+                   "demo" + criarSenha quando ainda não tem: a página pede para criar)
+   POST criar      { senha }              → { token }  (só enquanto não existe senha)
    POST entrar     { senha }              → { token }  (vale 12 horas)
+   POST trocar     { token, atual, nova } → { token }  (as outras sessões caem)
    POST sessao     { token }              → { ok }
    POST foto       { token, imagem }      → { img }    (data URL já reduzida pela página)
+   POST pedido     { itens, nome, ... }   → { integrado, numero }  (pedido da cliente, vai ao Bling)
+   POST mercado    { token, metodo, caminho, corpo }   gestão do marketplace (lista em mercado.php)
+   POST agenda     { token, metodo, caminho, corpo }   agenda do Studio pelo concentrador
+                                                        (rotas liberadas em agendaRotas(), abaixo)
+   POST mercado-produtos { token }        → { produtos, categorias }  (todos, até os escondidos)
+   POST mercado-fotos    { token, produto, imagens, substituir }
+
+   Com 'marketplace' preenchido em config.php (ver mercado.php), os produtos da loja vêm
+   do Bling pelo concentrador: "catalogo" devolve também mercado.vitrine. As regras da
+   agenda continuam em loja.json.
    POST salvar     { token, catalogo }    → { rev }    (catálogo inteiro; rev evita que um
                                                         aparelho apague o que outro gravou)
+
+   A senha fica só como hash em gerente.json na pasta privada. Esqueceu a senha: apague
+   esse arquivo pelo painel da hospedagem e a página volta a pedir para criar uma.
+   (config.php → gerente.senha continua valendo quando gerente.json não existe.)
 
    O catálogo fica em loja.json na pasta privada (a mesma do agendamento). As fotos
    enviadas pela gerente ficam em assets/img/loja/. */
 
 require __DIR__ . '/nucleo.php';
+require __DIR__ . '/mercado.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -52,9 +69,55 @@ function idLimpo($v): string
 
 /* ---------- Senha e sessão ---------- */
 
+const SENHA_MINIMA = 8;
+
+function arquivoSenha(): string
+{
+    return pastaPrivada() . '/gerente.json';
+}
+
+// Hash criado pela própria gerente na página; sem ele, vale o que estiver em config.php.
 function senhaGerente(): string
 {
-    return (string) (cfg()['gerente']['senha'] ?? '');
+    static $s = null;
+    if ($s === null) {
+        $bruto = @file_get_contents(arquivoSenha());
+        $j = $bruto ? json_decode($bruto, true) : null;
+        $hash = is_array($j) && is_string($j['hash'] ?? null) ? $j['hash'] : '';
+        $s = !empty(password_get_info($hash)['algo']) ? $hash : (string) (cfg()['gerente']['senha'] ?? '');
+    }
+    return $s;
+}
+
+function senhaNova($v): string
+{
+    $senha = is_string($v) ? $v : '';
+    if (strlen($senha) < SENHA_MINIMA) throw new ErroPublico('A senha precisa ter pelo menos ' . SENHA_MINIMA . ' caracteres.', 'senha-fraca');
+    if (strlen($senha) > 200) throw new ErroPublico('Senha longa demais.', 'senha-fraca');
+    if (count(array_unique(str_split($senha))) < 4 || preg_match('/^(12345678|123456789|1234567890|senha123|condessa|condessa123|password)$/i', $senha)) {
+        throw new ErroPublico('Essa senha é fácil demais de adivinhar. Escolha outra.', 'senha-fraca');
+    }
+    return $senha;
+}
+
+function conteudoSenha(string $senha): string
+{
+    return json_encode(['hash' => password_hash($senha, PASSWORD_DEFAULT), 'criada' => date('c')]);
+}
+
+function tokenPara(string $senha): string
+{
+    // o token é assinado com o hash que acabou de ser gravado
+    $bruto = (string) @file_get_contents(arquivoSenha());
+    $hash = (string) (json_decode($bruto, true)['hash'] ?? '');
+    if ($hash === '' || !password_verify($senha, $hash)) throw new RuntimeException('Senha não gravada');
+    $validade = (string) (time() + HORAS_SESSAO * 3600);
+    return $validade . '.' . hash_hmac('sha256', $validade, hash('sha256', 'condessa-gerente|' . $hash));
+}
+
+function ipGerente(): string
+{
+    return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 64) . ':gerente';
 }
 
 function senhaConfere(string $digitada): bool
@@ -82,6 +145,44 @@ function exigirGerente(array $in): void
     $ok = senhaGerente() !== '' && count($partes) === 2 && ctype_digit($partes[0])
         && (int) $partes[0] > time() && hash_equals(assinatura($partes[0]), $partes[1]);
     if (!$ok) throw new ErroPublico('Sua sessão terminou. Entre de novo com a senha.', 'sessao', 401);
+}
+
+/* ---------- Agenda do Studio (concentrador de agenda, coleção postman/Scheduling) ----------
+   O que a gerência pode pedir: [método, caminho]. "c/" = dentro da unidade da conta.
+   As rotas /api/admin/** do concentrador (configurações da unidade, credenciais) não
+   entram: pedem o login do administrador do concentrador, que o site não guarda. */
+function agendaRotas(): array
+{
+    $id = '[A-Za-z0-9._~-]{1,80}';
+    return [
+        ['GET', 'info'], ['GET', 'connections'], ['GET', 'history'],
+        ['GET', 'c/specialties'], ['GET', 'c/services'], ['GET', 'c/professionals'],
+        ['GET', 'c/schedule'], ['GET', "c/schedule/$id"], ['POST', 'c/availability'],
+        ['GET', 'c/appointments'], ['GET', "c/appointments/$id"], ['POST', 'c/appointments'],
+        ['POST', "c/appointments/$id/confirm"],
+        ['POST', "c/appointments/$id/status/(confirmed|finished|noshow|inservice)"],
+        ['POST', "c/appointments/$id/confirmation"], ['POST', "c/appointments/$id/cancel"],
+        ['GET', 'c/patients'], ['POST', 'c/patients'], ['GET', 'c/quota'],
+    ];
+}
+
+function agendaGerente(string $metodo, string $caminho, $corpo): array
+{
+    $partes = explode('?', $caminho, 2);
+    $rota = $partes[0];
+    $query = $partes[1] ?? '';
+    if ($query !== '' && !preg_match('/^[A-Za-z0-9=&._~%+-]{1,300}$/', $query)) throw new ErroPublico('Pedido inválido.', 'agenda-rota', 400);
+    $achada = false;
+    foreach (agendaRotas() as $r) {
+        if ($r[0] === $metodo && preg_match('#^' . $r[1] . '$#', $rota)) { $achada = true; break; }
+    }
+    if (!$achada) throw new ErroPublico('Essa operação não está liberada.', 'agenda-rota', 404);
+    if (strpos($rota, 'c/') === 0) $destino = agendaBase() . substr($rota, 1);
+    else {
+        $destino = '/' . $rota;
+        if ($rota === 'history') $query = 'connectionId=' . rawurlencode(agendaConexao()) . ($query !== '' ? '&' . $query : '');
+    }
+    return agendaHttp($metodo, $destino . ($query !== '' ? '?' . $query : ''), is_array($corpo) ? $corpo : null);
 }
 
 /* ---------- Catálogo ---------- */
@@ -264,16 +365,99 @@ try {
     switch ($acao) {
 
         case 'catalogo':
-            responder(['modo' => $ativa ? 'real' : 'demo', 'catalogo' => $ativa ? lerLoja() : null]);
+            $mercado = null;
+            if (mercadoAtivo()) {
+                $vitrine = mercadoVitrine();
+                $mercado = ['gestao' => mercadoGestao(), 'pedidos' => mercadoCfg()['pedidos'], 'vitrine' => $vitrine];
+            }
+            responder(['modo' => $ativa ? 'real' : 'demo', 'criarSenha' => !$ativa, 'catalogo' => $ativa ? lerLoja() : null, 'mercado' => $mercado, 'agenda' => agendaAtiva()]);
+
+        case 'agenda':
+            $in = corpo(20000);
+            exigirGerente($in);
+            if (!agendaAtiva()) throw new ErroPublico('A agenda ainda não foi ligada no servidor (config.php → agenda).', 'agenda', 503);
+            $metodo = strtoupper(is_string($in['metodo'] ?? null) ? $in['metodo'] : 'GET');
+            [$status, $json] = agendaGerente($metodo, is_string($in['caminho'] ?? null) ? $in['caminho'] : '', $in['corpo'] ?? null);
+            if ($status === 409) responder(['status' => 409, 'dados' => $json]); // horário ocupado: a página mostra as alternativas
+            if ($status === 401 || $status === 403) throw new ErroPublico('A agenda recusou a chave da conta. Confira a API key em config.php.', 'agenda', 502);
+            if ($status < 200 || $status >= 300) throw new ErroPublico(is_string($json['error'] ?? null) ? mb_substr($json['error'], 0, 300) : "A agenda respondeu $status.", 'agenda', $status >= 400 && $status < 500 ? 422 : 502);
+            responder(['status' => $status, 'dados' => isset($json['_bruto']) ? null : $json]);
+
+        case 'pedido':
+            $in = corpo(20000);
+            if (!mercadoAtivo()) throw new ErroPublico('Os pedidos pelo site ainda não estão ligados.', 'mercado', 503);
+            limitarPorIp(substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 64) . ':pedido', 6, 3600);
+            $feito = mercadoPedido($in);
+            mercadoLimparCache(); // o estoque mudou
+            responder($feito);
+
+        case 'mercado':
+            $in = corpo(200000);
+            exigirGerente($in);
+            if (!mercadoAtivo()) throw new ErroPublico('O marketplace ainda não foi configurado no servidor.', 'mercado', 503);
+            $metodo = strtoupper(is_string($in['metodo'] ?? null) ? $in['metodo'] : 'GET');
+            [$status, $json] = mercadoGerente($metodo, is_string($in['caminho'] ?? null) ? $in['caminho'] : '', $in['corpo'] ?? null);
+            if ($status < 200 || $status >= 300) throw new ErroPublico(mercadoErro($json, $status), 'mercado', $status >= 400 && $status < 500 ? 422 : 502);
+            responder(['status' => $status, 'dados' => $json]);
+
+        case 'mercado-produtos':
+            exigirGerente(corpo(2000));
+            if (!mercadoAtivo()) throw new ErroPublico('O marketplace ainda não foi configurado no servidor.', 'mercado', 503);
+            @set_time_limit(120);
+            [$st, $cats] = mercadoChave('GET', mercadoBaseConexao() . '/categories');
+            responder(['categorias' => is_array($cats['categories'] ?? null) ? $cats['categories'] : [], 'produtos' => mercadoProdutos(true)]);
+
+        case 'mercado-fotos':
+            $in = corpo(20000000);
+            exigirGerente($in);
+            if (!mercadoAtivo()) throw new ErroPublico('O marketplace ainda não foi configurado no servidor.', 'mercado', 503);
+            responder(['dados' => mercadoFotos(
+                is_scalar($in['produto'] ?? null) ? (string) $in['produto'] : '',
+                is_array($in['imagens'] ?? null) ? $in['imagens'] : [],
+                !empty($in['substituir'])
+            )]);
+
+        case 'criar':
+            $in = corpo(2000);
+            if ($ativa) throw new ErroPublico('A gerência já tem senha. Entre com ela.', 'existe', 409);
+            limitarPorIp(ipGerente(), 8, 900);
+            $senha = senhaNova($in['senha'] ?? null);
+            // "x": só cria se o arquivo não existir, então duas pessoas ao mesmo tempo não criam duas senhas
+            $arq = @fopen(arquivoSenha(), 'x');
+            if (!$arq) {
+                if (is_file(arquivoSenha())) throw new ErroPublico('A gerência já tem senha. Entre com ela.', 'existe', 409);
+                throw new RuntimeException('Senha não gravada');
+            }
+            fwrite($arq, conteudoSenha($senha));
+            fclose($arq);
+            @chmod(arquivoSenha(), 0600);
+            registrar('loja: senha da gerente criada');
+            responder(['token' => tokenPara($senha)]);
 
         case 'entrar':
             $in = corpo(2000);
-            if (!$ativa) throw new ErroPublico('A senha da gerente ainda não foi configurada no servidor.', 'demo', 503);
-            limitarPorIp(substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 64) . ':gerente', 8, 900);
+            if (!$ativa) throw new ErroPublico('A gerência ainda não tem senha. Recarregue a página para criar.', 'demo', 503);
+            limitarPorIp(ipGerente(), 8, 900);
             if (!senhaConfere(is_string($in['senha'] ?? null) ? $in['senha'] : '')) {
                 throw new ErroPublico('Senha incorreta.', 'senha', 401);
             }
             responder(['token' => novoToken()]);
+
+        case 'trocar':
+            $in = corpo(2000);
+            exigirGerente($in);
+            limitarPorIp(ipGerente(), 8, 900);
+            if (!senhaConfere(is_string($in['atual'] ?? null) ? $in['atual'] : '')) {
+                throw new ErroPublico('A senha atual não confere.', 'senha', 401);
+            }
+            $senha = senhaNova($in['nova'] ?? null);
+            $tmp = arquivoSenha() . '.tmp';
+            if (file_put_contents($tmp, conteudoSenha($senha)) === false || !rename($tmp, arquivoSenha())) {
+                throw new RuntimeException('Senha não gravada');
+            }
+            @chmod(arquivoSenha(), 0600);
+            registrar('loja: senha da gerente trocada');
+            responder(['token' => tokenPara($senha)]);
 
         case 'sessao':
             exigirGerente(corpo(2000));

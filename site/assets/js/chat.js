@@ -120,7 +120,7 @@
     var fotografarItens = function () {
       return idsSacola().map(function (id) {
         var p = porId[id];
-        return { id: id, nome: p.nome, preco: p.preco, qtd: sacola[id], nota: notaDe(id) };
+        return { id: id, nome: p.nome, preco: p.preco, qtd: sacola[id], nota: notaDe(id), escolha: est.notas[id] || '' };
       });
     };
 
@@ -591,6 +591,7 @@
       });
       l.push('');
       l.push('Subtotal: ' + moeda.format(p.total) + (ilustrativo ? ' (valores a confirmar)' : ''));
+      if (p.sistema) l.push('Nº no sistema da loja: ' + p.sistema);
       l.push('Nome: ' + p.dados.nome);
       l.push('Recebimento: ' + (p.dados.receber === 'entrega' ? 'Entrega — ' + p.dados.endereco : 'Retirada na loja'));
       l.push('Pagamento: ' + p.dados.pagamento);
@@ -602,11 +603,37 @@
       return 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(texto);
     };
 
+    /* Com a loja ligada ao marketplace (cfg.aoEnviar), o pedido é gravado lá primeiro.
+       Se não der (sem conexão, item recusado), segue pelo WhatsApp como sempre. */
+    var enviando = false;
     var enviarPedido = function () {
+      if (enviando) return;
       var p = est.pedido || { n: novoNumero() };
       p.itens = fotografarItens();
       p.total = subtotal();
       p.dados = copiaDados();
+      est.pedido = p;
+      if (!cfg.aoEnviar) { despachar(p, null); return; }
+      enviando = true;
+      falar([txt('Registrando o seu pedido…')], []);
+      var feito = false;
+      var seguir = function (r, recado) {
+        if (feito) return;
+        feito = true;
+        enviando = false;
+        despachar(p, r, recado);
+      };
+      try {
+        cfg.aoEnviar(p).then(function (r) { seguir(r && r.integrado && r.numero ? r : null); },
+          function (e) { seguir(null, e && e.codigo === 'pedido' ? e.message : ''); });
+      } catch (e) { seguir(null); }
+    };
+
+    var despachar = function (p, registro, recado) {
+      if (registro) {
+        p.sistema = registro.numero;
+        if (registro.total > 0) p.total = registro.total;
+      }
       p.enviado = true;
       p.pago = false;
       est.pedido = p;
@@ -619,13 +646,15 @@
       desenharSacola();
 
       var nome = primeiroNome();
-      var msgs = [
-        txt('Pedido *#' + p.n + '* enviado para o WhatsApp da loja ✓'),
+      var msgs = [];
+      if (recado) msgs.push(txt('Não consegui registrar tudo automaticamente (' + recado + '). A equipe confere com você no atendimento.'));
+      msgs = msgs.concat([
+        txt(p.sistema ? 'Pedido *#' + p.n + '* registrado na loja (nº ' + p.sistema + ') ✓' : 'Pedido *#' + p.n + '* enviado para o WhatsApp da loja ✓'),
         { pausa: 900 },
         txt('Oi, ' + nome + '! Aqui é a equipe Condessa 💄 Recebemos o seu pedido e já estamos conferindo os itens.'),
         { pausa: 1300 },
         txt('Tudo certo: os itens estão disponíveis ✨')
-      ];
+      ]);
       var forma = p.dados.pagamento;
       if (forma === 'Pix') {
         est.etapa = 'pagando';

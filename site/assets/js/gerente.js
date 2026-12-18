@@ -1002,12 +1002,19 @@
       $('tela-' + b.getAttribute('data-aba')).hidden = !ativa;
     });
   };
+  // o que o módulo da loja ligada ao marketplace (gerente-loja.js) reaproveita daqui
+  window.CondessaGerente = {
+    $: $, criar: criar, moeda: moeda, semAcento: semAcento, botaoIcone: botaoIcone,
+    avisar: avisar, confirmar: confirmar, pedirNome: pedirNome, abrirDe: abrirDe, fecharPara: fecharPara,
+    reduzir: function (arquivo) { return reduzir(arquivo); }, precoDe: precoDe, precoTexto: precoTexto,
+    abrirAba: abrirAba, mostrarEntrada: function (recado) { mostrarEntrada(recado); }
+  };
   abas.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-aba]');
     if (b) abrirAba(b.getAttribute('data-aba'));
   });
   abas.addEventListener('keydown', function (ev) {
-    var lista = Array.prototype.slice.call(abas.children);
+    var lista = Array.prototype.slice.call(abas.children).filter(function (b) { return !b.hidden; });
     var i = lista.indexOf(document.activeElement);
     var alvo = ev.key === 'ArrowRight' ? lista[(i + 1) % lista.length] : ev.key === 'ArrowLeft' ? lista[(i - 1 + lista.length) % lista.length] : null;
     if (i < 0 || !alvo) return;
@@ -1021,10 +1028,23 @@
     desenharAgenda();
   };
 
-  var mostrarEntrada = function (recado) {
+  var mostrarCriacao = function () {
     $('carregando').hidden = true;
     $('painel').hidden = true;
+    $('entrada').hidden = true;
     $('sair').hidden = true;
+    $('trocar-senha').hidden = true;
+    $('criacao').hidden = false;
+    $('senha-nova').focus();
+  };
+
+  var mostrarEntrada = function (recado) {
+    Array.prototype.forEach.call(document.querySelectorAll('dialog[open]'), function (d) { d.close(); });
+    $('carregando').hidden = true;
+    $('painel').hidden = true;
+    $('criacao').hidden = true;
+    $('sair').hidden = true;
+    $('trocar-senha').hidden = true;
     $('entrada').hidden = false;
     $('erro-entrada').textContent = recado || '';
     $('erro-entrada').hidden = !recado;
@@ -1035,10 +1055,17 @@
   var mostrarPainel = function () {
     $('carregando').hidden = true;
     $('entrada').hidden = true;
+    $('criacao').hidden = true;
     $('painel').hidden = false;
     $('aviso-demo').hidden = Cat.modo() === 'real';
     $('sair').hidden = Cat.modo() !== 'real';
+    $('trocar-senha').hidden = Cat.modo() !== 'real';
     desenharTudo();
+    // loja ligada ao marketplace: as abas Produtos, Pedidos e Integração tomam o lugar do Catálogo
+    var naLoja = window.CondessaGerenteLoja && window.CondessaGerenteLoja.iniciar();
+    if (!naLoja) abrirAba('pontos');
+    // agenda do Studio pelo concentrador: a aba Agenda mostra quem vem no dia
+    if (window.CondessaGerenteAgenda) window.CondessaGerenteAgenda.iniciar();
   };
 
   $('form-entrada').addEventListener('submit', function (ev) {
@@ -1053,6 +1080,69 @@
   });
 
   $('sair').addEventListener('click', function () { Cat.sair(); mostrarEntrada(); });
+
+  // "Mostrar a senha": troca os campos entre pontinhos e texto
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ver]'), function (caixa) {
+    caixa.addEventListener('change', function () {
+      caixa.getAttribute('data-ver').split(' ').forEach(function (id) { $(id).type = caixa.checked ? 'text' : 'password'; });
+    });
+  });
+
+  // Confere a senha nova antes de mandar. Devolve o recado de erro ou ''.
+  var senhaRuim = function (nova, repetida) {
+    if (nova.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
+    if (nova !== repetida) return 'As duas senhas não estão iguais.';
+    return '';
+  };
+  var limparSenhas = function (form) {
+    Array.prototype.forEach.call(form.querySelectorAll('input[type="password"], input[type="text"]:not([hidden])'), function (c) { c.value = ''; c.type = 'password'; });
+    Array.prototype.forEach.call(form.querySelectorAll('[data-ver]'), function (c) { c.checked = false; });
+  };
+
+  $('form-criacao').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var erro = $('erro-criacao');
+    var falha = function (texto) { erro.textContent = texto; erro.hidden = false; };
+    var ruim = senhaRuim($('senha-nova').value, $('senha-nova2').value);
+    if (ruim) { falha(ruim); return; }
+    var botao = ev.target.querySelector('button[type="submit"]');
+    botao.disabled = true;
+    Cat.criarSenha($('senha-nova').value).then(function () {
+      limparSenhas(ev.target);
+      erro.hidden = true;
+      // agora o catálogo é o do servidor, não mais o deste navegador
+      return Cat.carregar().then(function (r) { cat = r.catalogo; mostrarPainel(); avisar('Senha criada. A gerência está protegida.'); });
+    }, function (e) {
+      if (e.codigo === 'existe') { Cat.carregar().then(function (r) { cat = r.catalogo; mostrarEntrada(e.message); }); return; }
+      falha(e.message);
+    }).then(function () { botao.disabled = false; });
+  });
+
+  $('trocar-senha').addEventListener('click', function () {
+    limparSenhas($('form-senha'));
+    $('erro-senha').hidden = true;
+    abrirDe($('dlg-senha'), $('trocar-senha'));
+    $('troca-atual').focus();
+  });
+
+  $('form-senha').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var erro = $('erro-senha');
+    var falha = function (texto) { erro.textContent = texto; erro.hidden = false; };
+    if (!$('troca-atual').value) { falha('Digite a senha atual.'); return; }
+    var ruim = senhaRuim($('troca-nova').value, $('troca-nova2').value);
+    if (ruim) { falha(ruim); return; }
+    var botao = ev.target.querySelector('button[type="submit"]');
+    botao.disabled = true;
+    Cat.trocarSenha($('troca-atual').value, $('troca-nova').value).then(function () {
+      fecharPara($('dlg-senha'));
+      limparSenhas(ev.target);
+      avisar('Senha trocada');
+    }, function (e) {
+      if (e.codigo === 'sessao') { mostrarEntrada('Sua sessão terminou. Entre de novo para continuar.'); return; }
+      falha(e.message);
+    }).then(function () { botao.disabled = false; });
+  });
 
   $('restaurar').addEventListener('click', function () {
     confirmar('Voltar ao catálogo de exemplo?', 'Tudo o que foi cadastrado neste navegador é apagado e a loja volta aos produtos de exemplo.', 'Voltar ao exemplo').then(function (sim) {
@@ -1072,6 +1162,8 @@
     cat = r.catalogo;
     return Cat.sessaoValida();
   }).then(function (dentro) {
-    if (dentro) mostrarPainel(); else mostrarEntrada();
+    if (Cat.semSenha()) mostrarCriacao();
+    else if (dentro) mostrarPainel();
+    else mostrarEntrada();
   });
 })();

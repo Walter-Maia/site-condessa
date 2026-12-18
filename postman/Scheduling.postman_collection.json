@@ -1,0 +1,2534 @@
+{
+  "info": {
+    "_postman_id": "5c7e0f4a-2b8d-4e61-9a3f-scheduling01",
+    "name": "Scheduling — concentrador de agenda (OdinChat)",
+    "description": "API do concentrador de agenda de clínicas (`/scheduling`): Trinks e Feegow atrás de um contrato único.\n\n## Como usar\n1. Ajuste `baseUrl` nas variáveis da collection (local: `http://localhost:5015`) ou selecione um dos environments desta pasta.\n2. Rode **1. Admin > Login** — grava o cookie de sessão usado pelas pastas 2 e 6.\n3. Rode **1. Admin > Listar contas** — preenche `integracao`, `connectionId` e `manageToken`.\n4. Rode **2. Acesso à API > Gerar / trocar API key** — preenche `apiKey`. Se a conta já está em uso pelo OdinChat, **não gere**: cole a chave atual em `apiKey`, porque gerar de novo derruba a anterior.\n5. Rode, em ordem, **4. Catálogo e agenda > Serviços**, **Profissionais** e **Dias com vaga** — preenchem `servicoId`, `profissionalId`, `data` e `horario`.\n\nA partir daí conferência de disponibilidade e agendamento funcionam sem editar nada.\n\n⚠️ A Trinks tem cota de **5.000 requisições por mês** por token. Catálogo fica em cache de 12 h e a agenda do dia de 60 s, mas varrer dias e testar conexões gasta cota de verdade.\n\n## Autenticação\n\n| Rotas | Credencial |\n|---|---|\n| `/api/{integracao}/...` (dados: pastas 4 e 5) | `X-Api-Key` da conta (servidor, ex.: o bot) **ou** `Authorization: Bearer <token curto>` (navegador) **ou** sessão do admin |\n| `POST /api/{integracao}/embed-token` | só `X-Api-Key` |\n| `/api/embed/session`, `/api/embed/refresh` | `Bearer <token curto>` |\n| `/api/admin/**` (pastas 1, 2 e 6) | cookie `scheduling_admin` |\n| `/api/link/{manageToken}/...`, `/health` | abertas — o token do link é a credencial |\n\nA API key nunca vai ao navegador: quem a guarda troca por um token curto e manda o painel abrir com `#t=<token>`. O token tem escopo:\n- `panel` — tudo da conta, como o painel do atendente: pacientes, agendamentos, confirmação, histórico e cota;\n- `public` — só catálogo e horários livres (info, unidades sem o estado, especialidades, serviços, profissionais, agenda e conferência de disponibilidade), para um site aberto.\n\nDetalhes e testes de cada regra na pasta **2. Acesso à API**.\n\nAs pastas 4 e 5 mandam `X-Api-Key: {{apiKey}}` (aba Authorization da pasta). Para simular o navegador, troque por Bearer Token `{{embedToken}}`. As requisições dessas pastas rodam com o cookie jar desligado (Settings > Disable cookie jar): com ele, o cookie do admin entraria junto e a chamada passaria mesmo sem credencial.\n\n## Datas\nDatas em `yyyy-MM-dd` (também aceita `dd/MM/yyyy`, `hoje` e `amanha` na rota e na query), horas em `HH:mm`, horário de Brasília.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Responde `ok` e a hora local da clínica (`LocalTime`). Aberta."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Admin (sessão e contas)",
+      "description": "Autenticação do portal. O login grava o cookie `scheduling_admin` no cookie jar do Postman — as chamadas de /api/admin/** dependem dele. Rode **Login** antes das pastas 2 e 6.",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"{{adminUsuario}}\",\n  \"senha\": \"{{adminSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login"
+              ]
+            },
+            "description": "Grava o cookie de sessão. Usuário e senha vêm de `Admin__Usuario` e `Admin__Senha` no `.env`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "pm.test('cookie de sessao recebido', () =>",
+                  "  pm.expect(pm.cookies.has('scheduling_admin')).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sessão (quem sou eu)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "session"
+              ]
+            },
+            "description": "Diz se o cookie atual é válido (`autenticado`) e se o admin está configurado (`configurado`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sistemas suportados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/providers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "providers"
+              ]
+            },
+            "description": "Providers registrados, os campos de credencial que cada um pede (`fields`) e o que suporta: `assistant`, `confirmation`, `patientSignup`, `quota`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar contas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "accounts"
+              ]
+            },
+            "description": "Captura `integracao`, `connectionId` e `manageToken`. Escolhe a primeira conta **que já tenha unidade conectada**, porque é a única em que as pastas 4 a 6 funcionam.\n\n`apiKey` traz `{ prefix, createdAt }` da chave em uso, ou `null` sem chave — o valor inteiro nunca volta. Em `connections[]`, `state` tem o último acesso, o último erro da origem e a cota lida."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const contas = pm.response.json();",
+                  "const alvo = contas.find(c => (c.connections || []).length) || contas[0];",
+                  "if (alvo) {",
+                  "  salvar('integracao', alvo.id);",
+                  "  salvar('manageToken', alvo.manageToken);",
+                  "  const conn = (alvo.connections || [])[0];",
+                  "  salvar('connectionId', conn ? conn.connectionId : '');",
+                  "  console.log('integracao=' + alvo.id, 'connectionId=' + (conn ? conn.connectionId : ''));",
+                  "  if (!conn) console.warn('Nenhuma conta tem unidade conectada: credencie pela pasta 3.');",
+                  "  if (alvo.apiKey) console.log('API key em uso: ' + alvo.apiKey.prefix + '… (de ' + alvo.apiKey.createdAt + ')');",
+                  "  else console.warn('A conta não tem API key: gere em \"2. Acesso à API\".');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar / atualizar conta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"demo\",\n  \"name\": \"Clínica Demo\",\n  \"odinChatApiKey\": \"\",\n  \"odinChatChannelId\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "accounts"
+              ]
+            },
+            "description": "Id e nome são obrigatórios. Salvar uma conta existente preserva as unidades e a API key."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir conta",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/accounts/{{integracao}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "accounts",
+                "{{integracao}}"
+              ]
+            },
+            "description": "Remove a conta e suas unidades."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "logout"
+              ]
+            },
+            "description": "Invalida o cookie de sessão."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Acesso à API (API key e token curto)",
+      "description": "Credenciais das rotas de dados (`/api/{integracao}/...`).\n\n- **API key** (header `X-Api-Key`): da conta, para quem chama de servidor. O admin gera aqui ou na tela `admin.html`; o valor só aparece na resposta de quem gerou — o banco guarda o hash.\n- **Token curto** (`Authorization: Bearer`): para o navegador. O servidor que guarda a API key troca por um token (`embed-token`) e só o token vai para a página. Vale 15 min (`Embed:TokenMinutes`) e é renovado em `/api/embed/refresh` até 12 h desde a emissão (`Embed:MaxSessionHours`).\n\nTrocar ou revogar a API key derruba na hora os tokens emitidos com ela.\n\nEscopo do token: `panel` alcança tudo da conta (painel do atendente); `public` só catálogo e horários livres (info, unidades, especialidades, serviços, profissionais, agenda e conferência de disponibilidade).\n\nAs chamadas de emissão e de conferência rodam com o cookie jar desligado, para o cookie do admin não mascarar o resultado.",
+      "item": [
+        {
+          "name": "Gerar / trocar API key",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/accounts/{{integracao}}/api-key",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "accounts",
+                "{{integracao}}",
+                "api-key"
+              ]
+            },
+            "description": "Gera a API key da conta (`sch_...`) e grava em `apiKey`. Exige o cookie de **1. Admin > Login**.\n\n⚠️ **Gerar de novo troca a chave**: a anterior e os tokens emitidos com ela param de valer na hora. Se a conta já está em uso pelo OdinChat, não gere — cole a chave atual na variável `apiKey`.\n\nEm **Listar contas**, o campo `apiKey` mostra só o começo da chave em uso (`prefix`) e a data de criação."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const k = pm.response.json().apiKey;",
+                  "if (k) { salvar('apiKey', k); console.log('API key gerada (guarde, não aparece de novo): ' + k); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revogar API key",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/accounts/{{integracao}}/api-key",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "accounts",
+                "{{integracao}}",
+                "api-key"
+              ]
+            },
+            "description": "Remove a chave da conta. A partir daí as rotas de dados respondem **401** para quem usava a chave ou um token emitido com ela; só a sessão do admin continua passando."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Emitir token — panel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-Api-Key",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{apiKey}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scope\": \"panel\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/embed-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "embed-token"
+              ]
+            },
+            "description": "O que o servidor do OdinChat faz antes de abrir o painel: troca a API key por um token `panel` e grava em `embedToken`.\n\n`panelUrl` é o link do painel com o token no fragmento (`#t=...`) — o fragmento não vai ao servidor, a logs nem ao Referer. Abra no navegador para testar o painel.\n\nSó aceita a API key: token, cookie ou chamada sem `X-Api-Key` recebem 401. O CORS também não libera esse header, então a chamada só funciona de servidor."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const t = pm.response.json();",
+                  "salvar('embedToken', t.token);",
+                  "pm.test('escopo panel', () => pm.expect(t.scope).to.eql('panel'));",
+                  "console.log('expira em ' + t.expiresAt);",
+                  "if (t.panelUrl) console.log('painel: ' + t.panelUrl);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Emitir token — public",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-Api-Key",
+                  "type": "string"
+                },
+                {
+                  "key": "value",
+                  "value": "{{apiKey}}",
+                  "type": "string"
+                },
+                {
+                  "key": "in",
+                  "value": "header",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scope\": \"public\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/embed-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "embed-token"
+              ]
+            },
+            "description": "Token para um site aberto ao público: alcança só catálogo e horários livres (info, unidades, especialidades, serviços, profissionais, agenda e conferência de disponibilidade). Grava em `publicToken`. Não traz `panelUrl`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const t = pm.response.json();",
+                  "salvar('publicToken', t.token);",
+                  "pm.test('escopo public', () => pm.expect(t.scope).to.eql('public'));",
+                  "pm.test('sem panelUrl', () => pm.expect(t.panelUrl).to.be.null);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Sessão do token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{embedToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/embed/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "embed",
+                "session"
+              ]
+            },
+            "description": "O que a página consulta ao abrir: conta, nome, escopo e vencimento do token. 401 quando o token venceu, foi adulterado ou a API key que o emitiu foi trocada."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const s = pm.response.json();",
+                  "console.log(`${s.integrationId} (${s.name}) — ${s.scope}, vence ${s.expiresAt}`);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Renovar token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{embedToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/embed/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "embed",
+                "refresh"
+              ]
+            },
+            "description": "Token novo para a mesma sessão; atualiza `embedToken`. A página renova na metade da validade. Depois do teto da sessão (`Embed:MaxSessionHours` desde a emissão original) responde 401 e é preciso emitir outro com a API key."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const t = pm.response.json();",
+                  "salvar('embedToken', t.token);",
+                  "console.log('novo vencimento: ' + t.expiresAt);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Conferência de acesso (respostas esperadas)",
+          "description": "Cada requisição confere uma regra de acesso. Rode depois de emitir os dois tokens.",
+          "item": [
+            {
+              "name": "Info com token public → 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{publicToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/{{integracao}}/info",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "{{integracao}}",
+                    "info"
+                  ]
+                },
+                "description": "Info é do escopo `public`: qualquer token da conta alcança."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.expect(pm.response.code).to.eql(200));"
+                    ]
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Conexões com token public → sem estado",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{publicToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/{{integracao}}/connections",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "{{integracao}}",
+                    "connections"
+                  ]
+                },
+                "description": "Com token `public` a listagem de conexões vem sem o estado da operação (último erro da origem, cota)."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.expect(pm.response.code).to.eql(200));",
+                      "const campo = 'state';",
+                      "pm.test(campo + ' omitido', () => pm.response.json().forEach(c => pm.expect(c[campo]).to.be.null));"
+                    ]
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Histórico com token public → 401",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{publicToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/{{integracao}}/history",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "{{integracao}}",
+                    "history"
+                  ]
+                },
+                "description": "Histórico é do escopo `panel` e vem do banco (não gasta cota da origem). Token `public` não alcança."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 401', () => pm.expect(pm.response.code).to.eql(401));"
+                    ]
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Histórico com token panel → 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{embedToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/{{integracao}}/history",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "{{integracao}}",
+                    "history"
+                  ]
+                },
+                "description": "Histórico é do escopo `panel` e vem do banco (não gasta cota da origem). Token `panel` alcança."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.expect(pm.response.code).to.eql(200));"
+                    ]
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "Sem credencial → 401",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/{{integracao}}/info",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "{{integracao}}",
+                    "info"
+                  ]
+                },
+                "description": "Rota de dados sem API key, token ou cookie."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 401', () => pm.expect(pm.response.code).to.eql(401));"
+                    ]
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "API key errada → 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Api-Key",
+                    "value": "sch_chave-que-nao-existe"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/{{integracao}}/info",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "{{integracao}}",
+                    "info"
+                  ]
+                },
+                "description": "Chave que não é a da conta."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 401', () => pm.expect(pm.response.code).to.eql(401));"
+                    ]
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "embed-token sem API key → 401",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{embedToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"scope\": \"panel\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/{{integracao}}/embed-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "{{integracao}}",
+                    "embed-token"
+                  ]
+                },
+                "description": "Emitir token exige a API key — nem o token `panel` serve."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 401', () => pm.expect(pm.response.code).to.eql(401));"
+                    ]
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            },
+            {
+              "name": "embed-token com escopo inválido → 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "apikey",
+                  "apikey": [
+                    {
+                      "key": "key",
+                      "value": "X-Api-Key",
+                      "type": "string"
+                    },
+                    {
+                      "key": "value",
+                      "value": "{{apiKey}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "in",
+                      "value": "header",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"scope\": \"admin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/{{integracao}}/embed-token",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "{{integracao}}",
+                    "embed-token"
+                  ]
+                },
+                "description": "Escopo aceito: `panel` ou `public`."
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 400', () => pm.expect(pm.response.code).to.eql(400));"
+                    ]
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Credenciamento (link do cliente)",
+      "description": "O que a tela `connect.html?token=...` faz. Rotas abertas: o `manageToken` do link é a credencial.\n\nDois passos: a credencial diz quais unidades ela alcança; a clínica escolhe uma e ela vira uma conexão com `connectionId` próprio. Os campos da credencial saem de `fields` em **1. Admin > Sistemas suportados**:\n- **Trinks:** `apiKey` — token de API pessoal (trinks.com → Minha Área → Meu Cadastro → Token de API Pessoal);\n- **Feegow:** `accessToken` — o `x-access-token` liberado pelo usuário master da licença.\n\nNão confunda o `apiKey` da Trinks (credencial da origem, variável `trinksApiKey`) com a API key da conta (`X-Api-Key`, variável `apiKey`).",
+      "item": [
+        {
+          "name": "Info do link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/link/{{manageToken}}/info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "link",
+                "{{manageToken}}",
+                "info"
+              ]
+            },
+            "description": "Dados da conta, sistemas disponíveis com os campos de credencial e unidades já conectadas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1. Unidades da credencial — Trinks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"trinks\",\n  \"credentials\": {\n    \"apiKey\": \"{{trinksApiKey}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/link/{{manageToken}}/units",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "link",
+                "{{manageToken}}",
+                "units"
+              ]
+            },
+            "description": "Valida o token da Trinks e lista os estabelecimentos que ele alcança. Grava o primeiro em `unidadeId`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const us = pm.response.json();",
+                  "us.forEach(u => console.log(`${u.id} — ${u.name} ${u.taxId || ''}`));",
+                  "if (us.length) salvar('unidadeId', us[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1. Unidades da credencial — Feegow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"feegow\",\n  \"credentials\": {\n    \"accessToken\": \"{{feegowToken}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/link/{{manageToken}}/units",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "link",
+                "{{manageToken}}",
+                "units"
+              ]
+            },
+            "description": "Valida o token da Feegow e lista matriz e filiais. Grava a primeira em `unidadeId`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const us = pm.response.json();",
+                  "us.forEach(u => console.log(`${u.id} — ${u.name} ${u.taxId || ''}`));",
+                  "if (us.length) salvar('unidadeId', us[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Conectar unidade — Trinks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"trinks\",\n  \"credentials\": {\n    \"apiKey\": \"{{trinksApiKey}}\"\n  },\n  \"unitId\": \"{{unidadeId}}\",\n  \"name\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/link/{{manageToken}}/connections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "link",
+                "{{manageToken}}",
+                "connections"
+              ]
+            },
+            "description": "Revalida a credencial e grava a unidade escolhida. `name` vazio usa o nome oficial da unidade. Grava o `connectionId`.\n\nPara Feegow, troque `provider` e `credentials` como no passo 1."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const c = pm.response.json();",
+                  "salvar('connectionId', c.connectionId);",
+                  "console.log(`${c.name} — connectionId=${c.connectionId}`);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover unidade",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/link/{{manageToken}}/connections/{{connectionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "link",
+                "{{manageToken}}",
+                "connections",
+                "{{connectionId}}"
+              ]
+            },
+            "description": "Descredencia a unidade."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Catálogo e agenda (escopo public)",
+      "description": "O que o bot e um site de agendamento consomem. Aceita a API key (`X-Api-Key: {{apiKey}}`, configurada na aba Authorization desta pasta), qualquer token curto da conta (`panel` ou `public`) ou a sessão do admin.\n\nPara simular o navegador, troque a Authorization da pasta por Bearer Token `{{embedToken}}` ou `{{publicToken}}`. Com token `public`, `/connections` vem sem `state`.\n\nNa Feegow a agenda do dia **exige o serviço**: rode **Serviços** antes.\n\nO cookie jar está desligado nestas requisições: o cookie do admin passaria por cima da credencial testada.",
+      "item": [
+        {
+          "name": "Info da conta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "info"
+              ]
+            },
+            "description": "Nome, se há api-key do OdinChat configurada (`hasOdinChat`) e quantas unidades (`units`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Unidades da conta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections"
+              ]
+            },
+            "description": "Unidades conectadas com settings e estado (`state`, omitido para token `public`). Captura o `connectionId`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const conns = pm.response.json();",
+                  "if (conns.length) salvar('connectionId', conns[0].connectionId);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Especialidades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/specialties",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "specialties"
+              ]
+            },
+            "description": "Na Trinks, a categoria do serviço; na Feegow, recurso próprio. Captura `especialidadeId`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const es = pm.response.json();",
+                  "if (es.length) salvar('especialidadeId', es[0].id);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Serviços",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "services"
+              ],
+              "query": [
+                {
+                  "key": "specialty",
+                  "value": "{{especialidadeId}}",
+                  "description": "filtra pela especialidade",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "consulta",
+                  "description": "busca no nome",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Serviços com duração e preço: `price` é o que vale hoje (promoção quando há); `listPrice` é o de tabela. Captura `servicoId`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const ss = pm.response.json();",
+                  "if (ss.length) salvar('servicoId', ss[0].id);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Profissionais",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/professionals?service={{servicoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "professionals"
+              ],
+              "query": [
+                {
+                  "key": "service",
+                  "value": "{{servicoId}}"
+                },
+                {
+                  "key": "specialty",
+                  "value": "{{especialidadeId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Profissionais ativos com agenda; com `service`, só quem realiza aquele serviço. Captura `profissionalId`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const ps = pm.response.json();",
+                  "if (ps.length) salvar('profissionalId', ps[0].id);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Dias com vaga",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/schedule?days=7&service={{servicoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "schedule"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7"
+                },
+                {
+                  "key": "service",
+                  "value": "{{servicoId}}"
+                },
+                {
+                  "key": "professional",
+                  "value": "{{profissionalId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "date",
+                  "value": "amanha",
+                  "description": "yyyy-MM-dd, hoje ou amanha",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Próximos dias a partir de `date` (padrão: hoje), com o total de horários por dia. `days` padrão vem de `defaultDaysAhead` da unidade. Cada dia custa uma requisição à origem.\n\nGrava em `data` e `horario` o primeiro dia com vaga e o primeiro horário dele."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const d = pm.response.json();",
+                  "const dia = (d.days || []).find(x => x.totalSlots > 0);",
+                  "if (dia) {",
+                  "  salvar('data', dia.date);",
+                  "  salvar('horario', dia.slots[0]);",
+                  "  console.log(`primeira vaga: ${dia.date} ${dia.slots[0]} (${dia.totalSlots} horários)`);",
+                  "} else console.warn('Nenhum dia com vaga no período.');"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Horários do dia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/schedule/{{data}}?service={{servicoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "schedule",
+                "{{data}}"
+              ],
+              "query": [
+                {
+                  "key": "service",
+                  "value": "{{servicoId}}"
+                },
+                {
+                  "key": "professional",
+                  "value": "{{profissionalId}}",
+                  "disabled": true
+                },
+                {
+                  "key": "duration",
+                  "value": "30",
+                  "disabled": true
+                },
+                {
+                  "key": "step",
+                  "value": "15",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Horários livres do dia, no total (`slots`) e por profissional (com `intervals` livres). `step` muda o passo da grade (só Trinks); `duration` sobrescreve a duração do serviço."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Conferir disponibilidade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{servicoId}}\",\n  \"professionalId\": \"{{profissionalId}}\",\n  \"date\": \"{{data}}\",\n  \"time\": \"{{horario}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/availability",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "availability"
+              ]
+            },
+            "description": "Confere um horário específico — obrigatório antes de agendar, porque a origem aceita o agendamento mesmo em cima de outro atendimento.\n\nAceita `date` + `time` ou `start` ISO. Sem `professionalId`, a resposta diz qual profissional ficou livre. Indisponível traz `alternatives` do mesmo dia."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const r = pm.response.json();",
+                  "console.log(r.available ? `livre com ${r.professional}` : `indisponível: ${r.reason} — alternativas ${r.alternatives}`);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ],
+      "auth": {
+        "type": "apikey",
+        "apikey": [
+          {
+            "key": "key",
+            "value": "X-Api-Key",
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "value": "{{apiKey}}",
+            "type": "string"
+          },
+          {
+            "key": "in",
+            "value": "header",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get('apiKey'))",
+              "  console.warn('apiKey vazia: rode \"2. Acesso à API > Gerar / trocar API key\" ou cole a chave da conta na variável apiKey.');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Agendamentos e pacientes (escopo panel)",
+      "description": "Aceita a API key (aba Authorization desta pasta), o token `panel` ou a sessão do admin — token `public` recebe **401**.\n\n⚠️ Estas chamadas mexem na agenda real da clínica. O cookie jar está desligado nestas requisições.",
+      "item": [
+        {
+          "name": "Lista do dia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/appointments?date={{data}}&includeCancelled=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "appointments"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{data}}"
+                },
+                {
+                  "key": "includeCancelled",
+                  "value": "false"
+                },
+                {
+                  "key": "situation",
+                  "value": "pendente",
+                  "description": "pendente | contatado | confirmado | reagendar | cancelado | sem-resposta",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "O que alimenta a confirmação de agenda (\"quem vem hoje\"), com a situação local da confirmação de cada um e o resumo por situação. Captura o `agendamentoId` do primeiro."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const d = pm.response.json();",
+                  "console.log(`${d.total} agendamentos`, JSON.stringify(d.summary));",
+                  "if (d.appointments && d.appointments.length) salvar('agendamentoId', d.appointments[0].id);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Agendamento por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/appointments/{{agendamentoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "appointments",
+                "{{agendamentoId}}"
+              ]
+            },
+            "description": "Detalhe na origem."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Criar agendamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{servicoId}}\",\n  \"professionalId\": \"{{profissionalId}}\",\n  \"date\": \"{{data}}\",\n  \"time\": \"{{horario}}\",\n  \"patientPhone\": \"{{telefone}}\",\n  \"patientName\": \"Paciente Teste\",\n  \"notes\": \"Teste via Postman\",\n  \"force\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/appointments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "appointments"
+              ]
+            },
+            "description": "Paciente por `patientId`, `patientCpf` ou `patientPhone`; não achando, cadastra com `patientName` + `patientPhone` (desligável em `createPatientIfMissing`). Sem `professionalId`, vale o primeiro disponível (só Trinks: na Feegow é obrigatório).\n\nPassa pela conferência de disponibilidade: **409** quando o horário não cabe, com `alternatives` do mesmo dia. `force: true` pula a conferência (encaixe autorizado pela clínica)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('agendado (200) ou horário recusado (409)', () =>",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 409]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const r = pm.response.json();",
+                  "if (r.appointmentId) salvar('agendamentoId', r.appointmentId);",
+                  "if (pm.response.code === 409) console.log('indisponível — alternativas: ' + r.alternatives);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Confirmar na origem",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/appointments/{{agendamentoId}}/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "appointments",
+                "{{agendamentoId}}",
+                "confirm"
+              ]
+            },
+            "description": "Muda o status na origem para confirmado."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Mudar status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/appointments/{{agendamentoId}}/status/finished",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "appointments",
+                "{{agendamentoId}}",
+                "status",
+                "finished"
+              ]
+            },
+            "description": "Status aceitos no fim da rota: `confirmed`, `finished`, `noshow`, `inservice` (ou `confirmado`, `finalizado`, `faltou`, `atendimento`). Para cancelar use **Desmarcar**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Marcar confirmação (local)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"situation\": \"contatado\",\n  \"channel\": \"whatsapp\",\n  \"note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/appointments/{{agendamentoId}}/confirmation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "appointments",
+                "{{agendamentoId}}",
+                "confirmation"
+              ]
+            },
+            "description": "Registro nosso de quem já foi contatado e o que respondeu — não muda nada na origem. `situation`: pendente, contatado, confirmado, reagendar, cancelado, sem-resposta."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Desmarcar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Cancelado pelo cliente via OdinChat\",\n  \"cancelledBy\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/appointments/{{agendamentoId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "appointments",
+                "{{agendamentoId}}",
+                "cancel"
+              ]
+            },
+            "description": "Corpo opcional: sem motivo, vale `defaultCancelReason` da unidade. `cancelledBy`: 1 Cliente, 2 Profissional, 3 Estabelecimento, 4 Outro. Na Feegow o motivo é escolhido pelo texto na lista da clínica."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Histórico",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/history?connectionId={{connectionId}}&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "connectionId",
+                  "value": "{{connectionId}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "O que marcamos, lido do banco (não gasta cota da origem)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Buscar paciente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/patients?phone={{telefone}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "patients"
+              ],
+              "query": [
+                {
+                  "key": "phone",
+                  "value": "{{telefone}}"
+                },
+                {
+                  "key": "cpf",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "name",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "email",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Informe ao menos um filtro. A Feegow só busca por telefone ou CPF (nome responde 400). Captura `pacienteId`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const ps = pm.response.json();",
+                  "if (ps.length) salvar('pacienteId', ps[0].id);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Cadastrar paciente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Paciente Teste\",\n  \"phone\": \"{{telefone}}\",\n  \"email\": \"\",\n  \"cpf\": \"\",\n  \"gender\": \"\",\n  \"notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/patients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "patients"
+              ]
+            },
+            "description": "`name` e `phone` são obrigatórios."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const p = pm.response.json();",
+                  "if (p.id) salvar('pacienteId', p.id);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Cota da API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/{{integracao}}/connections/{{connectionId}}/quota",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "quota"
+              ]
+            },
+            "description": "Consumo da cota mensal na origem (Trinks: 5.000/mês). A Feegow não publica cota e responde 400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ],
+      "auth": {
+        "type": "apikey",
+        "apikey": [
+          {
+            "key": "key",
+            "value": "X-Api-Key",
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "value": "{{apiKey}}",
+            "type": "string"
+          },
+          {
+            "key": "in",
+            "value": "header",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get('apiKey'))",
+              "  console.warn('apiKey vazia: rode \"2. Acesso à API > Gerar / trocar API key\" ou cole a chave da conta na variável apiKey.');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Gestão por unidade (exige login)",
+      "description": "Operações do `admin.html`. Dependem do cookie de **1. Admin > Login**.",
+      "item": [
+        {
+          "name": "Salvar configurações",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotStepMinutes\": 30,\n  \"defaultDurationMinutes\": 0,\n  \"minLeadTimeMinutes\": null,\n  \"maxDaysAhead\": null,\n  \"confirmOnCreate\": true,\n  \"createPatientIfMissing\": true,\n  \"requireProfessional\": false,\n  \"hidePastSlots\": true,\n  \"visibleServicesOnly\": true,\n  \"catalogCacheMinutes\": 720,\n  \"scheduleCacheSeconds\": 60,\n  \"defaultDaysAhead\": 7,\n  \"defaultCancelReason\": \"Cancelado pelo cliente via OdinChat\",\n  \"defaultCancelledBy\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/{{integracao}}/connections/{{connectionId}}/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "settings"
+              ]
+            },
+            "description": "Regras da unidade. `minLeadTimeMinutes` e `maxDaysAhead` nulos usam a configuração da origem. `catalogCacheMinutes` e `scheduleCacheSeconds` protegem a cota. Salvar limpa o cache da unidade."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Renomear unidade",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Unidade Centro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/{{integracao}}/connections/{{connectionId}}/name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "name"
+              ]
+            },
+            "description": "Rótulo exibido nas telas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Testar conexão",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/{{integracao}}/connections/{{connectionId}}/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "test"
+              ]
+            },
+            "description": "Confere a credencial, conta serviços e profissionais, lê a política de agendamento online e a cota. Gasta cota da origem quando o catálogo não está em cache."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Limpar cache",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/{{integracao}}/connections/{{connectionId}}/cache/clear",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}",
+                "cache",
+                "clear"
+              ]
+            },
+            "description": "Descarta catálogo e agenda em cache da unidade. A próxima consulta vai à origem."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Credenciar direto — listar unidades",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"trinks\",\n  \"credentials\": {\n    \"apiKey\": \"{{trinksApiKey}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/{{integracao}}/connections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "{{integracao}}",
+                "connections"
+              ]
+            },
+            "description": "Credenciamento pelo admin, sem passar o link para a clínica. Sem `unitId`, só lista as unidades que a credencial alcança."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const us = pm.response.json().units || [];",
+                  "us.forEach(u => console.log(`${u.id} — ${u.name}`));",
+                  "if (us.length) salvar('unidadeId', us[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Credenciar direto — gravar unidade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"trinks\",\n  \"credentials\": {\n    \"apiKey\": \"{{trinksApiKey}}\"\n  },\n  \"unitId\": \"{{unidadeId}}\",\n  \"name\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/{{integracao}}/connections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "{{integracao}}",
+                "connections"
+              ]
+            },
+            "description": "Com `unitId`, grava a conexão da unidade."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 202]));",
+                  "const salvar = (k, v) => { pm.collectionVariables.set(k, v ?? ''); if (pm.environment.has(k)) pm.environment.set(k, v ?? ''); };",
+                  "const c = pm.response.json();",
+                  "if (c.connectionId) salvar('connectionId', c.connectionId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remover unidade",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/{{integracao}}/connections/{{connectionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "{{integracao}}",
+                "connections",
+                "{{connectionId}}"
+              ]
+            },
+            "description": "Remove a unidade e limpa o cache dela."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5015",
+      "description": "Local: http://localhost:5015 · Produção: https://api-services.odinchat.com.br/scheduling"
+    },
+    {
+      "key": "adminUsuario",
+      "value": "admin",
+      "description": "Admin__Usuario do .env"
+    },
+    {
+      "key": "adminSenha",
+      "value": "",
+      "description": "Admin__Senha do .env"
+    },
+    {
+      "key": "integracao",
+      "value": "demo",
+      "description": "Preenchido por 'Listar contas'"
+    },
+    {
+      "key": "connectionId",
+      "value": "",
+      "description": "Unidade; preenchido por 'Listar contas' / 'Unidades da conta'"
+    },
+    {
+      "key": "manageToken",
+      "value": "",
+      "description": "Token do link do cliente; preenchido por 'Listar contas'"
+    },
+    {
+      "key": "apiKey",
+      "value": "",
+      "description": "API key da conta (X-Api-Key). Preenchida por 'Gerar / trocar API key' ou colada à mão"
+    },
+    {
+      "key": "embedToken",
+      "value": "",
+      "description": "Token curto escopo panel; preenchido por 'Emitir token — panel' e 'Renovar token'"
+    },
+    {
+      "key": "publicToken",
+      "value": "",
+      "description": "Token curto escopo public; preenchido por 'Emitir token — public'"
+    },
+    {
+      "key": "trinksApiKey",
+      "value": "",
+      "description": "Token de API pessoal da Trinks (credencial da origem, não a API key da conta)"
+    },
+    {
+      "key": "feegowToken",
+      "value": "",
+      "description": "x-access-token da Feegow"
+    },
+    {
+      "key": "unidadeId",
+      "value": "",
+      "description": "Id da unidade na origem; preenchido por 'Unidades da credencial'"
+    },
+    {
+      "key": "especialidadeId",
+      "value": "",
+      "description": "Preenchido por 'Especialidades'"
+    },
+    {
+      "key": "servicoId",
+      "value": "",
+      "description": "Preenchido por 'Serviços'"
+    },
+    {
+      "key": "profissionalId",
+      "value": "",
+      "description": "Preenchido por 'Profissionais'"
+    },
+    {
+      "key": "data",
+      "value": "",
+      "description": "yyyy-MM-dd; preenchido por 'Dias com vaga'"
+    },
+    {
+      "key": "horario",
+      "value": "",
+      "description": "HH:mm; preenchido por 'Dias com vaga'"
+    },
+    {
+      "key": "agendamentoId",
+      "value": "",
+      "description": "Preenchido por 'Lista do dia' / 'Criar agendamento'"
+    },
+    {
+      "key": "telefone",
+      "value": "5521988887777",
+      "description": "Telefone do paciente de teste"
+    },
+    {
+      "key": "pacienteId",
+      "value": "",
+      "description": "Preenchido por 'Buscar paciente' / 'Cadastrar paciente'"
+    }
+  ]
+}
